@@ -472,8 +472,16 @@ void prepareSignalHandler()
 int main(int argc, char** argv)
 {
  QApplication app(argc, argv);
- HoverRotateWindow* hrw = new HoverRotateWindow;
- hrw->show();
+ Cube_Universe_3D* cu = new Cube_Universe_3D;
+
+ cu->add_color_code(0);
+ cu->add_color_code(1);
+ cu->add_color_code(2);
+ cu->add_color_code(3);
+
+ cu->do_setup();
+
+// cu->show();
  return app.exec();
 }
 

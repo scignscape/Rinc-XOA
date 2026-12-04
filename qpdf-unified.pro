@@ -69,6 +69,8 @@ INCLUDEPATH += extensions/utils \
 
 
 HEADERS += \
+  extensions/calc/collatz-calculator.h \
+  extensions/calc/wide-integer.h \
   extensions/cube-9-grid.h \
   extensions/cube-universe-3d.h \
   extensions/QtColorWidgets/color_wheel.hpp \
@@ -83,6 +85,7 @@ HEADERS += \
 
 
 SOURCES += \
+  extensions/calc/collatz-calculator.cpp \
   extensions/cube-universe-3d.cpp \
   extensions/cube-9-grid.cpp \
   extensions/QtColorWidgets/src/color_wheel.cpp \

@@ -17,7 +17,7 @@
 
 #include <QtMath>
 
-class HoverRotateWindow : public Qt3DExtras::Qt3DWindow
+class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
  Qt3DCore::QTransform* transform_ = nullptr;
  QPoint last_pos_;
@@ -32,6 +32,14 @@ class HoverRotateWindow : public Qt3DExtras::Qt3DWindow
  QVector<int> color_codes_;
  int color_codes_count_ = 0;
 
+public:
+
+ explicit Cube_Universe_3D();
+
+ void do_setup();
+
+
+
  void add_color_code(int val)
  {
   val &= 3; //  just to be sure
@@ -44,9 +52,6 @@ class HoverRotateWindow : public Qt3DExtras::Qt3DWindow
   ++color_codes_count_;
  }
 
-public:
-
- explicit HoverRotateWindow();
 
 protected:
 
@@ -104,4 +109,4 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
 
-//static HoverRotateWindow*
+//static Cube_Universe_3D*

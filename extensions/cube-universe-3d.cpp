@@ -12,13 +12,27 @@
 #include <Qt3DRender/QCamera>
 #include <Qt3DRender/QPointLight>
 
+#include <Qt3DExtras/QPlaneMesh>
+#include <Qt3DExtras/QTextureMaterial>
+#include <Qt3DRender/QTexture>
+#include <Qt3DRender/QPaintedTextureImage>
+#include <QPainter>
+#include <QFont>
+
+
+
 #include <QMouseEvent>
 
 #include "cube-universe-3d.h"
 
 
-HoverRotateWindow::HoverRotateWindow()//Qt3DCore::QTransform* targetTransform)
-  //: transform_(targetTransform)
+Cube_Universe_3D::Cube_Universe_3D()//Qt3DCore::QTransform* targetTransform)
+  : transform_(nullptr)
+{
+
+}
+
+void Cube_Universe_3D::do_setup()
 {
  Qt3DCore::QEntity* rootEntity = new Qt3DCore::QEntity();
 
@@ -33,11 +47,6 @@ HoverRotateWindow::HoverRotateWindow()//Qt3DCore::QTransform* targetTransform)
  lightTransform->setTranslation(QVector3D(15.0f, 20.0f, 15.0f));
  lightEntity->addComponent(lightTransform);
 
- add_color_code(0);
- add_color_code(1);
- add_color_code(2);
- add_color_code(3);
-
  // Build 3x3x3 cube lattice centered at origin
  Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {2, 3, 1},
     color_codes_, {default_231_color_, converges_color_, diverges_color_, cycles_color_} //3, 2.5f, 1.0f
@@ -45,7 +54,7 @@ HoverRotateWindow::HoverRotateWindow()//Qt3DCore::QTransform* targetTransform)
  Qt3DCore::QTransform* latticeTransform = new Qt3DCore::QTransform(latticeRoot);
  latticeRoot->addComponent(latticeTransform);
 
- //HoverRotateWindow* view(latticeTransform);
+ //Cube_Universe_3D* view(latticeTransform);
 
  transform_ = latticeTransform;
 
@@ -71,9 +80,7 @@ HoverRotateWindow::HoverRotateWindow()//Qt3DCore::QTransform* targetTransform)
 }
 
 
-#include <Qt3DRender/QPaintedTextureImage>
-#include <QPainter>
-#include <QFont>
+
 
 class TransparentTextTexture : public Qt3DRender::QPaintedTextureImage {
 public:
@@ -97,11 +104,6 @@ private:
     QColor m_textColor;
 };
 
-#include <Qt3DCore/QEntity>
-#include <Qt3DCore/QTransform>
-#include <Qt3DExtras/QPlaneMesh>
-#include <Qt3DExtras/QTextureMaterial>
-#include <Qt3DRender/QTexture>
 
 void addLabelsToCube(Qt3DCore::QEntity *existingCubeEntity, const QString &text, float cubeSize = 1.0f, const QColor &textColor = Qt::white) {
     // Offset slightly beyond half the cube size to prevent z-fighting
