@@ -13,11 +13,14 @@ class Collatz_Calculator
 {
  using u16 = ::math::wide_integer::uintwide_t<128U, std::uint32_t>;
 
+public:
+
  enum class Behavior {
-  Converges,
-  Cycles,
-  Likely_Diverges,
-  Indeterminate // Hit step limit or integer overflow before resolving
+  Default_231 = 0,
+  Converges = 1,
+  Cycles = 2,
+  Likely_Diverges = 3,
+  Indeterminate = 4, // Hit step limit or integer overflow before resolving
  };
 
  struct Analysis_Result {
@@ -26,9 +29,11 @@ class Collatz_Calculator
   std::optional<u16> cycle_entry; // First repeated value if c cycle is found
  };
 
+private:
+
+ u16 d_;
  u16 c_;
  u16 s_;
- u16 d_;
 
  // Safe single-step transition returning std::nullopt on overflow or invalid divisor
  [[nodiscard]] std::optional<u16> step(u16 n) const {
@@ -48,8 +53,8 @@ class Collatz_Calculator
 
 public:
 
- Collatz_Calculator(u16 c, u16 s, u16 d)
-  : c_(c), s_(s), d_(d) {}
+ Collatz_Calculator(u16 d, u16 c, u16 s)
+  : d_(d), c_(c), s_(s) {}
 
  // Heuristic asymptotic drift: mu = (1/d)^(1/d) * c^((d-1)/d)
  [[nodiscard]] double expected_growth_factor() const {

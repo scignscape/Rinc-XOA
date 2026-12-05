@@ -19,6 +19,7 @@
 #include <QPainter>
 #include <QFont>
 
+#include <tuple>
 
 
 #include <QMouseEvent>
@@ -32,8 +33,48 @@ Cube_Universe_3D::Cube_Universe_3D()//Qt3DCore::QTransform* targetTransform)
 
 }
 
-void Cube_Universe_3D::do_setup()
+void Cube_Universe_3D::add_color_codes(u2 n, u2 range, u2 d_start, u2 c_start, u2 s_start)
 {
+ qDebug() << "\n\nresults -- ";
+
+ for(u2 dd = 0; dd < range; ++dd)
+   for(u2 cc = 0; cc < range; ++cc)
+     for(u2 ss = 0; ss < range; ++ss)
+       add_color_code(n, d_start + dd, c_start + cc, s_start + ss);
+ qDebug() << "-- done";
+}
+
+
+void Cube_Universe_3D::add_color_code(u2 n, u2 d, u2 c, u2 s)
+{
+ Collatz_Calculator::Behavior b = Collatz_Calculator::Behavior::Default_231;
+ if(std::tuple{2, 3, 1} == std::make_tuple(d, c, s))
+   add_color_code(Collatz_Calculator::Behavior::Indeterminate);
+ else
+ {
+  Collatz_Calculator cc(d, c, s);
+  Collatz_Calculator::Analysis_Result r = cc.analyze(n);
+  add_color_code(r.behavior);
+  b = r.behavior;
+ }
+
+ alt_color_codes_.push_back((int) b);
+
+ static QStringList behaviors {"231", "Converges", "Cycles", "Diverges", "Indeterminate"};
+
+ qDebug() << "n = %1, d = %2, c = %3, s = %4, r = %5 (%6)"_qt.arg(n).arg(d).arg(c).arg(s)
+   .arg((int) b).arg(behaviors.value((int) b));
+
+}
+
+
+void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
+{
+ current_d_ = d;
+ current_c_ = c;
+ current_s_ = s;
+
+
  Qt3DCore::QEntity* rootEntity = new Qt3DCore::QEntity();
 
  // Light source
@@ -48,8 +89,9 @@ void Cube_Universe_3D::do_setup()
  lightEntity->addComponent(lightTransform);
 
  // Build 3x3x3 cube lattice centered at origin
- Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {2, 3, 1},
-    color_codes_, {default_231_color_, converges_color_, diverges_color_, cycles_color_} //3, 2.5f, 1.0f
+ Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {d, c, s},
+    color_codes_, alt_color_codes_, {default_231_color_, converges_color_, cycles_color_,
+    diverges_color_, indeterminate_color_} //3, 2.5f, 1.0f
     );
  Qt3DCore::QTransform* latticeTransform = new Qt3DCore::QTransform(latticeRoot);
  latticeRoot->addComponent(latticeTransform);
@@ -151,7 +193,7 @@ void addLabelsToCube(Qt3DCore::QEntity *existingCubeEntity, const QString &text,
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<int> color_codes, QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
+  QVector<int> starts, QVector<int> color_codes, QVector<int> cca, QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
   float spacing, float cubeSize)
 {
  int x_start = starts.value(0, 2);
@@ -184,7 +226,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
      int t2 = color_codes.last() & mask;
      int t3 = t2 >> t1;
 
-     qDebug() << "t3 = " << t3;
+//?     qDebug() << "t3 = " << t3;
     }
 
 
@@ -199,7 +241,27 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
      if(!color_codes.isEmpty())
        color_codes.takeLast();
     }
-    QColor cube_color = colors.value(color_code, Qt::white);
+
+    int xxs = x + x_start;
+    int yys = y + y_start;
+    int zzs = z + z_start;
+
+    if(xxs != 2)
+      ++color_code;
+    else if(yys != 3)
+      ++color_code;
+    else if(zzs != 1)
+      ++color_code;
+
+    qDebug() << "color code = " << color_code;
+
+    int cca_color = cca.takeFirst();
+
+    qDebug() << "cca color = " << cca_color;
+
+  //  QColor cube_color = colors.value(color_code, Qt::white);
+    QColor cube_color = colors.value(cca_color, Qt::white);
+
 
     Qt3DCore::QEntity* cubeEntity = new Qt3DCore::QEntity(latticeRoot);
     cubeEntity->addComponent(cuboidMesh);
@@ -222,7 +284,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
     cubeEntity->addComponent(transform);
 
     QString label = QString("%1, %2, %3\n%4, %5, %6\n(%7)")
-      .arg(x + x_start).arg(y + y_start).arg(z + z_start)
+      .arg(xxs).arg(yys).arg(zzs)
       .arg(x).arg(y).arg(z).arg(count);
 
     addLabelsToCube(cubeEntity, label, 1.0f, Qt::black);

@@ -17,6 +17,11 @@
 
 #include <QtMath>
 
+#include "calc/collatz-calculator.h"
+
+#include "global-types.h"
+
+
 class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
  Qt3DCore::QTransform* transform_ = nullptr;
@@ -24,21 +29,35 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
  bool has_last_pos_ = false;
  bool dragging_ = false;
 
+ QColor default_231_color_ = QColor(255, 255, 255);
  QColor converges_color_ = QColor(245, 185, 66);
- QColor diverges_color_ = QColor(66, 245, 173);
  QColor cycles_color_ = QColor(245, 66, 242);
- QColor default_231_color_ = QColor(255, 158, 176);
+ QColor diverges_color_ = QColor(66, 245, 173);
+ QColor indeterminate_color_ = QColor(255, 158, 176);
+
+ QVector<int> alt_color_codes_;
 
  QVector<int> color_codes_;
  int color_codes_count_ = 0;
+
+ u2 current_d_ = 0;
+ u2 current_c_ = 0;
+ u2 current_s_ = 0;
 
 public:
 
  explicit Cube_Universe_3D();
 
- void do_setup();
+ void do_setup(u2 d, u2 c, u2 s);
 
+ void add_color_codes(u2 n, u2 range = 3, u2 d_start = 2, u2 c_start = 3, u2 s_start = 1);
 
+ void add_color_code(u2 n, u2 d, u2 c, u2 s);
+
+ void add_color_code(Collatz_Calculator::Behavior b)
+ {
+  add_color_code((int) b - 1);
+ }
 
  void add_color_code(int val)
  {
@@ -105,7 +124,7 @@ protected:
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<int> color_codes, QVector<QColor> colors,
+  QVector<int> starts, QVector<int> color_codes, QVector<int> cca, QVector<QColor> colors,
   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
 

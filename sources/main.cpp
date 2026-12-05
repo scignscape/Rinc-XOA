@@ -474,12 +474,14 @@ int main(int argc, char** argv)
  QApplication app(argc, argv);
  Cube_Universe_3D* cu = new Cube_Universe_3D;
 
- cu->add_color_code(0);
- cu->add_color_code(1);
- cu->add_color_code(2);
- cu->add_color_code(3);
+// cu->add_color_code(Collatz_Calculator::Behavior::Indeterminate);
+// cu->add_color_code(Collatz_Calculator::Behavior::Converges);
+// cu->add_color_code(Collatz_Calculator::Behavior::Cycles);
+// cu->add_color_code(Collatz_Calculator::Behavior::Likely_Diverges);
 
- cu->do_setup();
+ cu->add_color_codes(11, 3, 2, 3, 1);
+
+ cu->do_setup(2, 3, 1);
 
 // cu->show();
  return app.exec();
