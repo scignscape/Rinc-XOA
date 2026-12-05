@@ -35,7 +35,9 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
  QColor diverges_color_ = QColor(66, 245, 173);
  QColor indeterminate_color_ = QColor(255, 158, 176);
 
+#if DEBUG_COLOR_CODES
  QVector<int> alt_color_codes_;
+#endif
 
  QVector<u1> color_codes_;
  int color_codes_count_ = 0;
@@ -124,7 +126,11 @@ protected:
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<u1> color_codes, QVector<int> cca, QVector<QColor> colors,
+  QVector<int> starts, QVector<u1> color_codes,
+#if DEBUG_COLOR_CODES
+  QVector<int> cca,
+#endif
+  QVector<QColor> colors,
   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
 

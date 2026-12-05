@@ -61,6 +61,8 @@ DEFINES += APPLICATION_VERSION=\\\"$${APPLICATION_VERSION}\\\"
 
 ## extensions
 
+DEFINES += DEBUG_COLOR_CODES=1
+
 QT += 3dcore 3drender 3dinput 3dextras
 
 INCLUDEPATH += extensions/utils \

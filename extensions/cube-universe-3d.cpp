@@ -75,7 +75,9 @@ void Cube_Universe_3D::add_color_code(u2 n, u2 d, u2 c, u2 s)
   b = r.behavior;
  }
 
+#if DEBUG_COLOR_CODES
  alt_color_codes_.push_back((int) b);
+#endif
 
  static QStringList behaviors {"231", "Converges", "Cycles", "Diverges", "Indeterminate"};
 
@@ -106,10 +108,11 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
  lightEntity->addComponent(lightTransform);
 
  // Build 3x3x3 cube lattice centered at origin
- Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {d, c, s},
-    color_codes_, alt_color_codes_, {default_231_color_, converges_color_, cycles_color_,
-    diverges_color_, indeterminate_color_} //3, 2.5f, 1.0f
-    );
+ Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {d, c, s}, color_codes_,
+#if DEBUG_COLOR_CODES
+   alt_color_codes_,
+#endif
+   {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_});
  Qt3DCore::QTransform* latticeTransform = new Qt3DCore::QTransform(latticeRoot);
  latticeRoot->addComponent(latticeTransform);
 
@@ -210,7 +213,11 @@ void addLabelsToCube(Qt3DCore::QEntity *existingCubeEntity, const QString &text,
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<u1> color_codes, QVector<int> cca, QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
+  QVector<int> starts, QVector<u1> color_codes,
+#if DEBUG_COLOR_CODES
+  QVector<int> cca,
+#endif
+  QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
   float spacing, float cubeSize)
 {
  int x_start = starts.value(0, 2);
@@ -237,14 +244,13 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
   {
    for (int z = 0; z < gridSize_z; ++z)
    {
-    if(color_codes.size())
-    {
-     int t1 = (count % 8) << 1;
-     int t2 = color_codes.last() & mask;
-     int t3 = t2 >> t1;
-
-//?     qDebug() << "t3 = " << t3;
-    }
+//    if(color_codes.size())
+//    {
+//     int t1 = (count % 8) << 1;
+//     int t2 = color_codes.last() & mask;
+//     int t3 = t2 >> t1;
+//     qDebug() << "t3 = " << t3;
+//    }
 
 
     int color_code = color_codes.isEmpty()? 0 : ( (color_codes.first() & mask) >> ((count % 4) << 1) );
@@ -269,15 +275,19 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
       ++color_code;
     else if(zzs != 1)
       ++color_code;
+    else
+      color_code = 0;
 
-    qDebug() << "color code = " << color_code;
-
+#if DEBUG_COLOR_CODES
     int cca_color = cca.takeFirst();
-
+    qDebug() << "color code = " << color_code;
     qDebug() << "cca color = " << cca_color;
+    if(cca_color != color_code)
+      qDebug() << "  -> mismatch";
+ #endif
 
-  //  QColor cube_color = colors.value(color_code, Qt::white);
-    QColor cube_color = colors.value(cca_color, Qt::white);
+    QColor cube_color = colors.value(color_code, Qt::gray);
+//    QColor cube_color = colors.value(cca_color, Qt::white);
 
 
     Qt3DCore::QEntity* cubeEntity = new Qt3DCore::QEntity(latticeRoot);
