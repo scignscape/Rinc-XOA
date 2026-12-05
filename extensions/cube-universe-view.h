@@ -1,0 +1,32 @@
+
+
+#include <QMainWindow>
+#include <QFrame>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+
+#include "calc/collatz-calculator.h"
+
+#include "global-types.h"
+
+#include "accessors.h"
+
+#include "cube-universe-3d.h"
+
+
+class Cube_Universe_View : public QMainWindow
+{
+ Cube_Universe_3D* cu3d_;
+ QWidget* cu3d_container_;
+
+ QVBoxLayout* main_layout_;
+
+public:
+
+ Cube_Universe_View();
+
+ ACCESSORS(Cube_Universe_3D* ,cu3d)
+
+
+};
+

@@ -1,4 +1,8 @@
 
+#ifndef CUBE_UNIVERSE_3D__H
+#define CUBE_UNIVERSE_3D__H
+
+
 #include <QGuiApplication>
 #include <QVector3D>
 #include <QColor>
@@ -133,5 +137,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
   QVector<QColor> colors,
   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
+
+#endif // CUBE_UNIVERSE_3D__H
 
 //static Cube_Universe_3D*

@@ -1,4 +1,7 @@
 
+#ifndef COLLATZ_CALCULATOR__H
+#define COLLATZ_CALCULATOR__H
+
 #include <cmath>
 #include <cstdint>
 #include <iostream>
@@ -67,4 +70,7 @@ public:
 
 
 };
+
+
+#endif // COLLATZ_CALCULATOR__H
 

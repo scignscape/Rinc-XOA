@@ -75,6 +75,7 @@ HEADERS += \
   extensions/calc/wide-integer.h \
   extensions/cube-9-grid.h \
   extensions/cube-universe-3d.h \
+  extensions/cube-universe-view.h \
   extensions/QtColorWidgets/color_wheel.hpp \
   extensions/QtColorWidgets/color_utils.hpp \
   extensions/QtColorWidgets/color_selector.hpp \
@@ -89,6 +90,7 @@ HEADERS += \
 SOURCES += \
   extensions/calc/collatz-calculator.cpp \
   extensions/cube-universe-3d.cpp \
+  extensions/cube-universe-view.cpp \
   extensions/cube-9-grid.cpp \
   extensions/QtColorWidgets/src/color_wheel.cpp \
   extensions/QtColorWidgets/src/color_utils.cpp \

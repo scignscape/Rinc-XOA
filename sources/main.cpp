@@ -468,6 +468,29 @@ void prepareSignalHandler()
 
 #include "extensions/cube-9-grid.h"
 #include "extensions/cube-universe-3d.h"
+#include "extensions/cube-universe-view.h"
+
+
+int main3(int argc, char** argv)
+{
+ QApplication app(argc, argv);
+ Cube_Universe_View* cuv = new Cube_Universe_View;
+
+ Cube_Universe_3D* cu = cuv->cu3d();
+
+// cu->add_color_code(Collatz_Calculator::Behavior::Indeterminate);
+// cu->add_color_code(Collatz_Calculator::Behavior::Converges);
+// cu->add_color_code(Collatz_Calculator::Behavior::Cycles);
+// cu->add_color_code(Collatz_Calculator::Behavior::Likely_Diverges);
+
+ cu->add_color_codes(11, 3, 2, 3, 1);
+
+ cu->do_setup(2, 3, 1);
+
+// cu->show();
+ return app.exec();
+}
+
 
 int main(int argc, char** argv)
 {
