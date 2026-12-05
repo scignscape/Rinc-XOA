@@ -37,7 +37,7 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  QVector<int> alt_color_codes_;
 
- QVector<int> color_codes_;
+ QVector<u1> color_codes_;
  int color_codes_count_ = 0;
 
  u2 current_d_ = 0;
@@ -63,8 +63,8 @@ public:
  {
   val &= 3; //  just to be sure
 
-  if(color_codes_count_ % 8) // 1 - 7
-    color_codes_.last() |= (val << ((color_codes_count_ % 8) << 1));
+  if(color_codes_count_ % 4) // 1 - 7
+    color_codes_.last() |= (val << ((color_codes_count_ % 4) << 1));
   else  //if(color_codes_count_) // 8, 16 ...
     color_codes_.push_back(val);
 
@@ -124,7 +124,7 @@ protected:
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<int> color_codes, QVector<int> cca, QVector<QColor> colors,
+  QVector<int> starts, QVector<u1> color_codes, QVector<int> cca, QVector<QColor> colors,
   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
 

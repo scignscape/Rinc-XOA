@@ -47,14 +47,31 @@ void Cube_Universe_3D::add_color_codes(u2 n, u2 range, u2 d_start, u2 c_start, u
 
 void Cube_Universe_3D::add_color_code(u2 n, u2 d, u2 c, u2 s)
 {
+ static int count = 0;
+
+
  Collatz_Calculator::Behavior b = Collatz_Calculator::Behavior::Default_231;
  if(std::tuple{2, 3, 1} == std::make_tuple(d, c, s))
-   add_color_code(Collatz_Calculator::Behavior::Indeterminate);
+ {
+  add_color_code(Collatz_Calculator::Behavior::Indeterminate);
+  ++count;
+ }
  else
  {
   Collatz_Calculator cc(d, c, s);
   Collatz_Calculator::Analysis_Result r = cc.analyze(n);
+
   add_color_code(r.behavior);
+
+//  if(count < 4)
+//    add_color_code(r.behavior);
+//  else if(count == 4)
+//    add_color_code(r.behavior);
+//  else if(count == 5)
+//    add_color_code(r.behavior);
+
+  ++count;
+
   b = r.behavior;
  }
 
@@ -193,7 +210,7 @@ void addLabelsToCube(Qt3DCore::QEntity *existingCubeEntity, const QString &text,
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-  QVector<int> starts, QVector<int> color_codes, QVector<int> cca, QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
+  QVector<int> starts, QVector<u1> color_codes, QVector<int> cca, QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
   float spacing, float cubeSize)
 {
  int x_start = starts.value(0, 2);
@@ -230,16 +247,16 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
     }
 
 
-    int color_code = color_codes.isEmpty()? 0 : ( (color_codes.last() & mask) >> ((count % 8) << 1) );
+    int color_code = color_codes.isEmpty()? 0 : ( (color_codes.first() & mask) >> ((count % 4) << 1) );
     ++count;
 
-    if(count % 8) // not starting a new int
+    if(count % 4) // not starting a new int
       mask <<= 2;
     else
     {
      mask = 3;
      if(!color_codes.isEmpty())
-       color_codes.takeLast();
+       color_codes.takeFirst();
     }
 
     int xxs = x + x_start;
