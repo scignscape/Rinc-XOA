@@ -18,6 +18,10 @@ Cube_Universe_View::Cube_Universe_View()
 
  main_layout_->addWidget(cu3d_container_);
 
+ bottom_layout_ = spinboxes_.spinboxes_layout();
+
+ main_layout_->addLayout(bottom_layout_);
+
  centralWidget()->setLayout(main_layout_);
 
  show();

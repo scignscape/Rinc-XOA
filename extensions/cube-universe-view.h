@@ -13,6 +13,8 @@
 
 #include "cube-universe-3d.h"
 
+#include "dcsn-spinboxes.h"
+
 
 class Cube_Universe_View : public QMainWindow
 {
@@ -20,6 +22,9 @@ class Cube_Universe_View : public QMainWindow
  QWidget* cu3d_container_;
 
  QVBoxLayout* main_layout_;
+ QHBoxLayout* bottom_layout_;
+
+ DCSN_Spinboxes spinboxes_;
 
 public:
 

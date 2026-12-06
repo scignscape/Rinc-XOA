@@ -32,35 +32,37 @@ Cube_9_Grid_Window::Cube_9_Grid_Window(QWidget* parent) : QMainWindow(parent),
  view_->setRenderHint(QPainter::Antialiasing);
 
  main_layout_ = new QVBoxLayout;
- bottom_layout_ = new QHBoxLayout;
  far_bottom_layout_ = new QHBoxLayout;
 
  main_layout_->addWidget(view_);
 
- qsb_n_ = new QSpinBox(this);
- qsb_n_->setRange(2, 99);
- qsb_n_->setValue(19);
- qsb_d_ = new QSpinBox(this);
- qsb_d_->setRange(2, 99);
- qsb_d_->setValue(2);
- qsb_c_ = new QSpinBox(this);
- qsb_c_->setRange(2, 99);
- qsb_c_->setValue(3);
- qsb_s_ = new QSpinBox(this);
- qsb_s_->setRange(1, 99);
- qsb_s_->setValue(1);
+ bottom_layout_ = spinboxes_.spinboxes_layout();
 
- qsb_n_->setFixedWidth(120);
- qsb_d_->setFixedWidth(120);
- qsb_c_->setFixedWidth(120);
- qsb_s_->setFixedWidth(120);
 
- bottom_layout_->addWidget(qsb_n_, 1);
- bottom_layout_->addWidget(qsb_d_, 1);
- bottom_layout_->addWidget(qsb_c_, 1);
- bottom_layout_->addWidget(qsb_s_, 1);
+// qsb_n_ = new QSpinBox(this);
+// qsb_n_->setRange(2, 99);
+// qsb_n_->setValue(19);
+// qsb_d_ = new QSpinBox(this);
+// qsb_d_->setRange(2, 99);
+// qsb_d_->setValue(2);
+// qsb_c_ = new QSpinBox(this);
+// qsb_c_->setRange(2, 99);
+// qsb_c_->setValue(3);
+// qsb_s_ = new QSpinBox(this);
+// qsb_s_->setRange(1, 99);
+// qsb_s_->setValue(1);
 
- bottom_layout_->setSpacing(10);
+// qsb_n_->setFixedWidth(120);
+// qsb_d_->setFixedWidth(120);
+// qsb_c_->setFixedWidth(120);
+// qsb_s_->setFixedWidth(120);
+
+// bottom_layout_->addWidget(qsb_n_, 1);
+// bottom_layout_->addWidget(qsb_d_, 1);
+// bottom_layout_->addWidget(qsb_c_, 1);
+// bottom_layout_->addWidget(qsb_s_, 1);
+
+// bottom_layout_->setSpacing(10);
 
  go_button_ = new QPushButton("go", this);
  go_button_->setFixedWidth(40);
@@ -174,10 +176,10 @@ Cube_9_Grid_Window::Cube_9_Grid_Window(QWidget* parent) : QMainWindow(parent),
 
 void Cube_9_Grid_Window::recalculate()
 {
- u4 n = qsb_n_->text().toInt();
- u4 d = qsb_d_->text().toInt();
- u4 c = qsb_c_->text().toInt();
- u4 s = qsb_s_->text().toInt();
+ u4 n = spinboxes_.qsb_n()->text().toInt();
+ u4 d = spinboxes_.qsb_d()->text().toInt();
+ u4 c = spinboxes_.qsb_c()->text().toInt();
+ u4 s = spinboxes_.qsb_s()->text().toInt();
 
  current_ndcs_run_ = new NDCS_Run(n, d, c, s);
 

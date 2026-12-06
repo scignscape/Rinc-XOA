@@ -150,16 +150,17 @@ class TransparentTextTexture : public Qt3DRender::QPaintedTextureImage
  QString text_;
  QColor text_color_;
  QColor outline_color_;
+ QColor inner_color_;
 
  bool outlined_;
 
 public:
 
- TransparentTextTexture(const QString &text, const QColor &outline_color = Qt::black,
-   const QColor &text_color = Qt::white,
-   Qt3DCore::QNode *parent = nullptr, bool outlined = false)
+ TransparentTextTexture(const QString &text, const QColor &outline_color,
+   const QColor& inner_color, const QColor& text_color,
+   Qt3DCore::QNode *parent, bool outlined = false)
   : Qt3DRender::QPaintedTextureImage(parent), text_(text), outline_color_(outline_color),
-    text_color_(text_color),
+    inner_color_(inner_color), text_color_(text_color),
     outlined_(outlined)
  {
   setSize(QSize(256, 256));
@@ -186,7 +187,7 @@ public:
    outlinePen.setWidthF(6.0);
    outlinePen.setJoinStyle(Qt::RoundJoin);
    painter->strokePath(path, outlinePen);
-   painter->fillPath(path, Qt::white);
+   painter->fillPath(path, inner_color_);
   }
   else
   {
@@ -203,13 +204,13 @@ public:
 
 
 // Helper to create/cache the 6 letter materials once per text_color
-QVector<Qt3DExtras::QTextureMaterial*> getLetterMaterials(
-  const QColor& outline_color, const QColor &text_color,
+QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
+  const QColor& outline_color, const QColor& inner_color,//, const QColor& text_color,
   Qt3DCore::QEntity *sceneRoot, QStringList* badge_letters = nullptr)
 {
  static QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> cache;
- if (cache.contains(text_color.rgba()))
-   return cache[text_color.rgba()];
+ if (cache.contains(inner_color.rgba()))
+   return cache[inner_color.rgba()];
 
  const QStringList letters = {"A", "B", "C", "D", "E", "F"};
 
@@ -222,7 +223,7 @@ QVector<Qt3DExtras::QTextureMaterial*> getLetterMaterials(
  for (const QString &letter : letters)
  {
   auto *tex = new Qt3DRender::QTexture2D(sceneRoot);
-  tex->addTextureImage(new TransparentTextTexture(letter, outline_color, text_color, tex, true));
+  tex->addTextureImage(new TransparentTextTexture(letter, outline_color, inner_color, inner_color, tex, true));
 
   auto *mat = new Qt3DExtras::QTextureMaterial(sceneRoot);
   mat->setTexture(tex);
@@ -230,16 +231,16 @@ QVector<Qt3DExtras::QTextureMaterial*> getLetterMaterials(
   mats.append(mat);
  }
 
- cache.insert(text_color.rgba(), mats);
+ cache.insert(inner_color.rgba(), mats);
  return mats;
 }
 
 
 
-void addLabelsToCube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *existingCubeEntity,
+void add_labels_to_cube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *existingCubeEntity,
   const QString &text, float cubeSize = 1.0f,
-  const QColor &text_color = Qt::white, const QColor &outer_badge_color = Qt::red,
-  const QColor &inner_badge_color = Qt::white)
+  const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
+  const QColor &inner_badge_color = Qt::black)
 {
  QString label_text = text.arg("");
 
@@ -262,7 +263,7 @@ void addLabelsToCube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *exis
 
  // Create ONE texture/material and share it across all 6 faces of this cube to save memory
  auto *texture = new Qt3DRender::QTexture2D(existingCubeEntity);
- texture->addTextureImage(new TransparentTextTexture(label_text, text_color,
+ texture->addTextureImage(new TransparentTextTexture(label_text, QColor(), QColor(),
    text_color, texture));
 
  auto *material = new Qt3DExtras::QTextureMaterial(existingCubeEntity);
@@ -293,8 +294,8 @@ void addLabelsToCube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *exis
 
  static QStringList badge_letters;
  auto letterMaterials = badge_letters.isEmpty()?
-    getLetterMaterials(outer_badge_color, inner_badge_color, sceneRootEntity, &badge_letters)
-  : getLetterMaterials(outer_badge_color, inner_badge_color, sceneRootEntity);
+    get_letter_materials(outer_badge_color, inner_badge_color, sceneRootEntity, &badge_letters)
+  : get_letter_materials(outer_badge_color, inner_badge_color, sceneRootEntity);
 
  for (int i = 0; i < faces.size(); ++i)
  {
@@ -347,12 +348,12 @@ void addLabelsToCube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *exis
 
 
 static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
-                                                       QVector<int> starts, QVector<u1> color_codes,
-                                                       #if DEBUG_COLOR_CODES
-                                                       QVector<int> cca,
-                                                       #endif
-                                                       QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
-                                                       float spacing, float cubeSize)
+  QVector<int> starts, QVector<u1> color_codes,
+#if DEBUG_COLOR_CODES
+  QVector<int> cca,
+#endif
+  QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
+  float spacing, float cubeSize)
 {
  int x_start = starts.value(0, 2);
  int y_start = starts.value(1, 3);
@@ -448,7 +449,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
       .arg(xxs).arg(yys).arg(zzs)
       .arg(x).arg(y).arg(z).arg(count).arg("%1");
 
-    addLabelsToCube(rootEntity, cubeEntity, label, 1.0f, Qt::black);
+    add_labels_to_cube(rootEntity, cubeEntity, label, 1.0f);
 
    }
   }

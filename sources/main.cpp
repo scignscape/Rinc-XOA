@@ -471,7 +471,7 @@ void prepareSignalHandler()
 #include "extensions/cube-universe-view.h"
 
 
-int main3(int argc, char** argv)
+int main(int argc, char** argv)
 {
  QApplication app(argc, argv);
  Cube_Universe_View* cuv = new Cube_Universe_View;
@@ -492,7 +492,7 @@ int main3(int argc, char** argv)
 }
 
 
-int main(int argc, char** argv)
+int main3(int argc, char** argv)
 {
  QApplication app(argc, argv);
  Cube_Universe_3D* cu = new Cube_Universe_3D;

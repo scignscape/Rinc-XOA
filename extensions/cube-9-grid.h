@@ -22,6 +22,8 @@
 
 #include "color_selector.hpp"
 
+#include "dcsn-spinboxes.h"
+
 using namespace  color_widgets;
 
 
@@ -117,10 +119,12 @@ class Cube_9_Grid_Window : public QMainWindow
  QLabel* qlb_odd_select_;
  QLabel* qlb_color_select_explanation_;
 
- QSpinBox* qsb_d_;
- QSpinBox* qsb_c_;
- QSpinBox* qsb_s_;
- QSpinBox* qsb_n_;
+ DCSN_Spinboxes spinboxes_;
+
+// QSpinBox* qsb_d_;
+// QSpinBox* qsb_c_;
+// QSpinBox* qsb_s_;
+// QSpinBox* qsb_n_;
 
  QPushButton* go_button_;
 

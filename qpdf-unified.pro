@@ -73,6 +73,7 @@ INCLUDEPATH += extensions/utils \
 HEADERS += \
   extensions/calc/collatz-calculator.h \
   extensions/calc/wide-integer.h \
+  extensions/dcsn-spinboxes.h \
   extensions/cube-9-grid.h \
   extensions/cube-universe-3d.h \
   extensions/cube-universe-view.h \
@@ -91,6 +92,7 @@ SOURCES += \
   extensions/calc/collatz-calculator.cpp \
   extensions/cube-universe-3d.cpp \
   extensions/cube-universe-view.cpp \
+  extensions/dcsn-spinboxes.cpp \
   extensions/cube-9-grid.cpp \
   extensions/QtColorWidgets/src/color_wheel.cpp \
   extensions/QtColorWidgets/src/color_utils.cpp \
@@ -101,6 +103,7 @@ SOURCES += \
   extensions/QtColorWidgets/src/gradient_slider.cpp \
   extensions/QtColorWidgets/src/hue_slider.cpp \
   extensions/QtColorWidgets/src/color_names.cpp \
+
 
 
 FORMS += \
