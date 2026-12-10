@@ -128,6 +128,25 @@ ACCESSORS__GET(type, name)
 #endif
 
 
+#ifndef ACCESSORS__SET_FNP__VOID
+#define ACCESSORS__SET_FNP__VOID(name, type) \
+ void set_##name(void (*_arg_) (type)) { name##_ = _arg_; }
+#endif
+
+#ifndef ACCESSORS__GET_FNP__VOID
+#define ACCESSORS__GET_FNP__VOID(name, type) \
+ void (*name())(type) const { return name##_; }
+#endif
+
+
+#ifndef ACCESSORS__FNP__VOID
+#define ACCESSORS__FNP__VOID(name, type) \
+ ACCESSORS__SET_FNP__VOID(name, type) \
+ ACCESSORS__GET_FNP__VOID(name, type)
+#endif
+
+
+
 #ifndef ACCESSORS__SET_FNP
 #define ACCESSORS__SET_FNP(ret, type, name) \
  void set_##name(ret (*_arg_) (type)) { name##_ = _arg_; }

@@ -3,6 +3,7 @@
 
 
 Cube_Universe_View::Cube_Universe_View()
+  :  spinboxes_(5)
 {
  setCentralWidget(new QWidget(this));
 
@@ -20,10 +21,26 @@ Cube_Universe_View::Cube_Universe_View()
 
  bottom_layout_ = spinboxes_.spinboxes_layout();
 
+ spinboxes_.set_change_handler([](QObject* parent)
+ {
+  // //  the centralWidget() is actually the parent
+  auto _this = static_cast<Cube_Universe_View*>(parent->parent());
+  _this->spinbox_update();
+ });
+
  main_layout_->addLayout(bottom_layout_);
 
  centralWidget()->setLayout(main_layout_);
 
  show();
 }
+
+void Cube_Universe_View::spinbox_update()
+{
+ u4 d, c, s, n;
+ spinboxes_.get_values(d, c, s, n);
+ qDebug() << "d, c, s, n = %1 %2 %3 %4"_qt.arg(d).arg(c).arg(s).arg(n);
+
+}
+
 

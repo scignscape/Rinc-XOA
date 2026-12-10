@@ -129,7 +129,7 @@ protected:
 };
 
 
-static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
+static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_entity,
   QVector<int> starts, QVector<u1> color_codes,
 #if DEBUG_COLOR_CODES
   QVector<int> cca,

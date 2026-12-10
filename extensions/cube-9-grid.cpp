@@ -176,12 +176,16 @@ Cube_9_Grid_Window::Cube_9_Grid_Window(QWidget* parent) : QMainWindow(parent),
 
 void Cube_9_Grid_Window::recalculate()
 {
- u4 n = spinboxes_.qsb_n()->text().toInt();
- u4 d = spinboxes_.qsb_d()->text().toInt();
- u4 c = spinboxes_.qsb_c()->text().toInt();
- u4 s = spinboxes_.qsb_s()->text().toInt();
+ u4 d, c, s, n, r;
 
- current_ndcs_run_ = new NDCS_Run(n, d, c, s);
+ spinboxes_.get_values(d, c, s, n, r);
+
+ // u4 n = spinboxes_.qsb_n()->text().toInt();
+ // u4 d = spinboxes_.qsb_d()->text().toInt();
+ // u4 c = spinboxes_.qsb_c()->text().toInt();
+ // u4 s = spinboxes_.qsb_s()->text().toInt();
+
+ current_ndcs_run_ = new NDCS_Run(d, c, s, n);
 
  u4 current = n;
 

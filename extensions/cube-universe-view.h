@@ -26,11 +26,14 @@ class Cube_Universe_View : public QMainWindow
 
  DCSN_Spinboxes spinboxes_;
 
+ void spinbox_update();
+
 public:
 
  Cube_Universe_View();
 
  ACCESSORS(Cube_Universe_3D* ,cu3d)
+
 
 
 };

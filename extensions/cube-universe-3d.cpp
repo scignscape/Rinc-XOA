@@ -95,10 +95,10 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
  current_s_ = s;
 
 
- Qt3DCore::QEntity* rootEntity = new Qt3DCore::QEntity();
+ Qt3DCore::QEntity* root_entity = new Qt3DCore::QEntity();
 
  // Light source
- Qt3DCore::QEntity* lightEntity = new Qt3DCore::QEntity(rootEntity);
+ Qt3DCore::QEntity* lightEntity = new Qt3DCore::QEntity(root_entity);
  Qt3DRender::QPointLight* light = new Qt3DRender::QPointLight(lightEntity);
  light->setColor(Qt::white);
  light->setIntensity(1.5f);
@@ -109,11 +109,11 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
  lightEntity->addComponent(lightTransform);
 
  // Build 3x3x3 cube lattice centered at origin
- Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(rootEntity, {d, c, s}, color_codes_,
-                                                              #if DEBUG_COLOR_CODES
-                                                               alt_color_codes_,
-                                                              #endif
-                                                               {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_});
+ Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(root_entity, {d, c, s}, color_codes_,
+   #if DEBUG_COLOR_CODES
+   alt_color_codes_,
+   #endif
+   {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_});
  Qt3DCore::QTransform* latticeTransform = new Qt3DCore::QTransform(latticeRoot);
  latticeRoot->addComponent(latticeTransform);
 
@@ -130,12 +130,12 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
  camera()->setViewCenter(QVector3D(0.0f, 0.0f, 0.0f));
 
  // // Orbit camera controls
- // Qt3DExtras::QOrbitCameraController* camController = new Qt3DExtras::QOrbitCameraController(rootEntity);
+ // Qt3DExtras::QOrbitCameraController* camController = new Qt3DExtras::QOrbitCameraController(root_entity);
  // camController->setLinearSpeed(50.0f);
  // camController->setLookSpeed(180.0f);
  // camController->setCamera(camera);
 
- setRootEntity(rootEntity);
+ setRootEntity(root_entity);
  resize(1024, 768);
  show();
 
@@ -237,7 +237,7 @@ QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
 
 
 
-void add_labels_to_cube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *existingCubeEntity,
+void add_labels_to_cube(Qt3DCore::QEntity *sceneroot_entity, Qt3DCore::QEntity *existingCubeEntity,
   const QString &text, float cubeSize = 1.0f,
   const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
   const QColor &inner_badge_color = Qt::black)
@@ -294,8 +294,8 @@ void add_labels_to_cube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *e
 
  static QStringList badge_letters;
  auto letterMaterials = badge_letters.isEmpty()?
-    get_letter_materials(outer_badge_color, inner_badge_color, sceneRootEntity, &badge_letters)
-  : get_letter_materials(outer_badge_color, inner_badge_color, sceneRootEntity);
+    get_letter_materials(outer_badge_color, inner_badge_color, sceneroot_entity, &badge_letters)
+  : get_letter_materials(outer_badge_color, inner_badge_color, sceneroot_entity);
 
  for (int i = 0; i < faces.size(); ++i)
  {
@@ -347,7 +347,7 @@ void add_labels_to_cube(Qt3DCore::QEntity *sceneRootEntity, Qt3DCore::QEntity *e
 
 
 
-static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEntity,
+static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_entity,
   QVector<int> starts, QVector<u1> color_codes,
 #if DEBUG_COLOR_CODES
   QVector<int> cca,
@@ -359,7 +359,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
  int y_start = starts.value(1, 3);
  int z_start = starts.value(2, 1);
 
- Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(rootEntity);
+ Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(root_entity);
 
  // Share one mesh across all cubes for better performance
  Qt3DExtras::QCuboidMesh* cuboidMesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
@@ -449,7 +449,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity *rootEn
       .arg(xxs).arg(yys).arg(zzs)
       .arg(x).arg(y).arg(z).arg(count).arg("%1");
 
-    add_labels_to_cube(rootEntity, cubeEntity, label, 1.0f);
+    add_labels_to_cube(root_entity, cubeEntity, label, 1.0f);
 
    }
   }

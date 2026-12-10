@@ -41,10 +41,10 @@ struct Cube_Cell {
 
 class NDCS_Run
 {
- u4 n_;
  u4 d_;
  u4 c_;
  u4 s_;
+ u4 n_;
  u4 min_;
  u4 max_;
 
@@ -55,10 +55,10 @@ class NDCS_Run
 
 public:
 
- ACCESSORS(u4 ,n)
  ACCESSORS(u4 ,d)
  ACCESSORS(u4 ,c)
  ACCESSORS(u4 ,s)
+ ACCESSORS(u4 ,n)
 
  ACCESSORS(u2 ,stopping_time)
  ACCESSORS(u2 ,coefficient_stopping_time)
@@ -68,7 +68,7 @@ public:
  ACCESSORS(u4 ,max)
  ACCESSORS__RGET(QVector<u4> ,steps)
 
- NDCS_Run(u4 n, u4 d, u4 c, u4 s): n_(n), d_(d), c_(c), s_(s),
+ NDCS_Run(u4 d, u4 c, u4 s, u4 n): d_(d), c_(c), s_(s), n_(n),
    min_(n), max_(n), stopping_time_(0), coefficient_stopping_time_(0) {}
 
  void reset_range()
