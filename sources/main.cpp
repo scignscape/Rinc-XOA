@@ -483,9 +483,9 @@ int main(int argc, char** argv)
 // cu->add_color_code(Collatz_Calculator::Behavior::Cycles);
 // cu->add_color_code(Collatz_Calculator::Behavior::Likely_Diverges);
 
- cu->add_color_codes(11, 3, 2, 3, 1);
+//? cu->add_color_codes(11, 3, 2, 3, 1);
 
- cu->do_setup(2, 3, 1);
+ cu->do_setup(2, 3, 1, 19, 3);
 
 // cu->show();
  return app.exec();
@@ -502,9 +502,9 @@ int main3(int argc, char** argv)
 // cu->add_color_code(Collatz_Calculator::Behavior::Cycles);
 // cu->add_color_code(Collatz_Calculator::Behavior::Likely_Diverges);
 
- cu->add_color_codes(11, 3, 2, 3, 1);
+ //cu->add_color_codes(11, 3, 2, 3, 1);
 
- cu->do_setup(2, 3, 1);
+ cu->do_setup(2, 3, 1, 19, 3);
 
 // cu->show();
  return app.exec();

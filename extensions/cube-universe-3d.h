@@ -16,6 +16,8 @@
 #include <Qt3DExtras/QForwardRenderer>
 #include <Qt3DRender/QCamera>
 #include <Qt3DRender/QPointLight>
+#include <Qt3DExtras/QTextureMaterial>
+
 
 #include <QMouseEvent>
 
@@ -28,6 +30,30 @@
 
 class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
+ struct Transients {
+   Qt3DCore::QEntity* light_entity = nullptr;
+   Qt3DRender::QPointLight* light = nullptr;
+   Qt3DCore::QTransform* light_transform = nullptr;
+
+   Qt3DCore::QEntity* lattice_root;
+   Qt3DCore::QTransform* lattice_transform;
+
+   void cleanup()
+   {
+    delete light_transform;
+    delete light;
+    delete light_entity;
+
+    delete lattice_transform;
+    delete lattice_root;
+   }
+ };
+
+ Transients transients_;
+
+ QStringList badge_letters_;
+
+ Qt3DCore::QEntity* root_entity_ = nullptr;
  Qt3DCore::QTransform* transform_ = nullptr;
  QPoint last_pos_;
  bool has_last_pos_ = false;
@@ -49,12 +75,35 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
  u2 current_d_ = 0;
  u2 current_c_ = 0;
  u2 current_s_ = 0;
+ u2 current_n_ = 0;
+ u2 current_r_ = 0;
+
+ QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> letter_materials_cache_;
+
+ void add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
+   const QString &text, float cubeSize = 1.0f,
+   const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
+   const QColor &inner_badge_color = Qt::black);
+
+ Qt3DCore::QEntity* create_cube_universe_lattice(//Qt3DCore::QEntity* root_entity,
+   QVector<int> starts, QVector<u1> color_codes,
+ #if DEBUG_COLOR_CODES
+   QVector<int> cca,
+ #endif
+   QVector<QColor> colors,
+   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
+
+ QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
+   const QColor& outline_color, const QColor& inner_color,//, const QColor& text_color,
+   QStringList* badge_letters = nullptr);
 
 public:
 
  explicit Cube_Universe_3D();
 
- void do_setup(u2 d, u2 c, u2 s);
+ void reset(u2 d, u2 c, u2 s, u2 n, u2 r);
+
+ void do_setup(u2 d, u2 c, u2 s, u2 n, u2 r);
 
  void add_color_codes(u2 n, u2 range = 3, u2 d_start = 2, u2 c_start = 3, u2 s_start = 1);
 
@@ -129,13 +178,6 @@ protected:
 };
 
 
-static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_entity,
-  QVector<int> starts, QVector<u1> color_codes,
-#if DEBUG_COLOR_CODES
-  QVector<int> cca,
-#endif
-  QVector<QColor> colors,
-  int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
 
 #endif // CUBE_UNIVERSE_3D__H

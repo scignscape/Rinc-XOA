@@ -13,7 +13,6 @@
 #include <Qt3DRender/QPointLight>
 
 #include <Qt3DExtras/QPlaneMesh>
-#include <Qt3DExtras/QTextureMaterial>
 #include <Qt3DRender/QTexture>
 #include <Qt3DRender/QPaintedTextureImage>
 #include <QPainter>
@@ -87,39 +86,65 @@ void Cube_Universe_3D::add_color_code(u2 n, u2 d, u2 c, u2 s)
 
 }
 
-
-void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
+void Cube_Universe_3D::reset(u2 d, u2 c, u2 s, u2 n, u2 r)
 {
+#if DEBUG_COLOR_CODES
+ alt_color_codes_.clear();
+#endif
+
+ color_codes_.clear();
+ color_codes_count_ = 0;
+
+ letter_materials_cache_.clear();
+
+ do_setup(d, c, s, n, r);
+}
+
+void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
+{
+ add_color_codes(n, r, d, c, s);
+
  current_d_ = d;
  current_c_ = c;
  current_s_ = s;
+ current_n_ = n;
+ current_r_ = r;
+
+ Qt3DCore::QEntity* old_root_entity = root_entity_;
+
+ if(old_root_entity)
+   transients_.cleanup();
 
 
- Qt3DCore::QEntity* root_entity = new Qt3DCore::QEntity();
+ root_entity_ = new Qt3DCore::QEntity();
+
+
 
  // Light source
- Qt3DCore::QEntity* lightEntity = new Qt3DCore::QEntity(root_entity);
- Qt3DRender::QPointLight* light = new Qt3DRender::QPointLight(lightEntity);
- light->setColor(Qt::white);
- light->setIntensity(1.5f);
- lightEntity->addComponent(light);
+ transients_.light_entity = new Qt3DCore::QEntity(root_entity_);
+ transients_.light = new Qt3DRender::QPointLight(transients_.light_entity);
 
- Qt3DCore::QTransform* lightTransform = new Qt3DCore::QTransform(lightEntity);
- lightTransform->setTranslation(QVector3D(15.0f, 20.0f, 15.0f));
- lightEntity->addComponent(lightTransform);
+ transients_.light->setColor(Qt::white);
+ transients_.light->setIntensity(1.5f);
+ transients_.light_entity->addComponent(transients_.light);
+
+ transients_.light_transform = new Qt3DCore::QTransform(transients_.light_entity);
+ transients_.light_transform->setTranslation(QVector3D(15.0f, 20.0f, 15.0f));
+ transients_.light_entity->addComponent(transients_.light_transform);
 
  // Build 3x3x3 cube lattice centered at origin
- Qt3DCore::QEntity* latticeRoot = create_cube_universe_lattice(root_entity, {d, c, s}, color_codes_,
+ transients_.lattice_root = create_cube_universe_lattice({d, c, s}, color_codes_,
    #if DEBUG_COLOR_CODES
    alt_color_codes_,
    #endif
    {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_});
- Qt3DCore::QTransform* latticeTransform = new Qt3DCore::QTransform(latticeRoot);
- latticeRoot->addComponent(latticeTransform);
+
+ transients_.lattice_transform = new Qt3DCore::QTransform(transients_.lattice_root);
+ transients_.lattice_root->addComponent(transients_.lattice_transform);
 
  //Cube_Universe_3D* view(latticeTransform);
 
- transform_ = latticeTransform;
+ transform_ = transients_.lattice_transform;
 
  defaultFrameGraph()->setClearColor(QColor(QStringLiteral("#1e2229")));
 
@@ -135,9 +160,15 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s)
  // camController->setLookSpeed(180.0f);
  // camController->setCamera(camera);
 
- setRootEntity(root_entity);
- resize(1024, 768);
- show();
+ setRootEntity(root_entity_);
+
+ if(old_root_entity)
+   delete old_root_entity;
+ else
+ {
+  resize(1024, 768);
+  show();
+ }
 
  //return app.exec();
 }
@@ -204,43 +235,65 @@ public:
 
 
 // Helper to create/cache the 6 letter materials once per text_color
-QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
+QVector<Qt3DExtras::QTextureMaterial*> Cube_Universe_3D::get_letter_materials(
   const QColor& outline_color, const QColor& inner_color,//, const QColor& text_color,
-  Qt3DCore::QEntity *sceneRoot, QStringList* badge_letters = nullptr)
+  QStringList* badge_letters)
 {
- static QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> cache;
- if (cache.contains(inner_color.rgba()))
-   return cache[inner_color.rgba()];
+// if (letter_materials_cache_.contains(inner_color.rgba()))
+//   return letter_materials_cache_[inner_color.rgba()];
 
  const QStringList letters = {"A", "B", "C", "D", "E", "F"};
 
  if(badge_letters)
    *badge_letters = letters;
 
- QVector<Qt3DExtras::QTextureMaterial*> mats;
- mats.reserve(6);
+
+ QVector<Qt3DExtras::QTextureMaterial*> result;
+// result.reserve(6);
+
+
+
+// QVector<Qt3DExtras::QTextureMaterial*> mats;
+// mats.reserve(6);
 
  for (const QString &letter : letters)
  {
-  auto *tex = new Qt3DRender::QTexture2D(sceneRoot);
-  tex->addTextureImage(new TransparentTextTexture(letter, outline_color, inner_color, inner_color, tex, true));
+  Qt3DRender::QTexture2D* tex = new Qt3DRender::QTexture2D(root_entity_);
+  TransparentTextTexture* ttt = new TransparentTextTexture(letter, outline_color, inner_color, inner_color, tex, true);
+  tex->addTextureImage(ttt);
 
-  auto *mat = new Qt3DExtras::QTextureMaterial(sceneRoot);
+  Qt3DExtras::QTextureMaterial* mat = new Qt3DExtras::QTextureMaterial(root_entity_);
   mat->setTexture(tex);
   mat->setAlphaBlendingEnabled(true);
-  mats.append(mat);
+  result.push_back(mat);
  }
 
- cache.insert(inner_color.rgba(), mats);
- return mats;
+ letter_materials_cache_.insert(inner_color.rgba(), result);
+
+
+ return result;
+
+// for (const QString &letter : letters)
+// {
+//  auto *tex = new Qt3DRender::QTexture2D(root_entity_);
+////  tex->addTextureImage(new TransparentTextTexture(letter, outline_color, inner_color, inner_color, tex, true));
+
+//  auto *mat = new Qt3DExtras::QTextureMaterial(root_entity_);
+//  mat->setTexture(tex);
+////  mat->setAlphaBlendingEnabled(true);
+//  mats.append(mat);
+// }
+
+// letter_materials_cache_.insert(inner_color.rgba(), mats);
+// return mats;
 }
 
 
 
-void add_labels_to_cube(Qt3DCore::QEntity *sceneroot_entity, Qt3DCore::QEntity *existingCubeEntity,
-  const QString &text, float cubeSize = 1.0f,
-  const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
-  const QColor &inner_badge_color = Qt::black)
+void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
+  const QString &text, float cubeSize,
+  const QColor &text_color, const QColor &outer_badge_color,
+  const QColor &inner_badge_color)
 {
  QString label_text = text.arg("");
 
@@ -262,21 +315,21 @@ void add_labels_to_cube(Qt3DCore::QEntity *sceneroot_entity, Qt3DCore::QEntity *
  };
 
  // Create ONE texture/material and share it across all 6 faces of this cube to save memory
- auto *texture = new Qt3DRender::QTexture2D(existingCubeEntity);
+ auto *texture = new Qt3DRender::QTexture2D(existing_cube_entity);
  texture->addTextureImage(new TransparentTextTexture(label_text, QColor(), QColor(),
    text_color, texture));
 
- auto *material = new Qt3DExtras::QTextureMaterial(existingCubeEntity);
+ auto *material = new Qt3DExtras::QTextureMaterial(existing_cube_entity);
  material->setTexture(texture);
  material->setAlphaBlendingEnabled(true);
 
- auto *planeMesh = new Qt3DExtras::QPlaneMesh(existingCubeEntity);
+ auto *planeMesh = new Qt3DExtras::QPlaneMesh(existing_cube_entity);
  planeMesh->setWidth(cubeSize);
  planeMesh->setHeight(cubeSize);
 
  for (const auto &face : faces)
  {
-  auto *labelEntity = new Qt3DCore::QEntity(existingCubeEntity);
+  auto *labelEntity = new Qt3DCore::QEntity(existing_cube_entity);
 
   auto *transform = new Qt3DCore::QTransform(labelEntity);
   transform->setTranslation(face.pos);
@@ -288,22 +341,23 @@ void add_labels_to_cube(Qt3DCore::QEntity *sceneroot_entity, Qt3DCore::QEntity *
  }
 
  float badgeSize = cubeSize * 0.8f;
- auto *letterMesh = new Qt3DExtras::QPlaneMesh(existingCubeEntity);
+ auto *letterMesh = new Qt3DExtras::QPlaneMesh(existing_cube_entity);
  letterMesh->setWidth(badgeSize);
  letterMesh->setHeight(badgeSize);
 
- static QStringList badge_letters;
- auto letterMaterials = badge_letters.isEmpty()?
-    get_letter_materials(outer_badge_color, inner_badge_color, sceneroot_entity, &badge_letters)
-  : get_letter_materials(outer_badge_color, inner_badge_color, sceneroot_entity);
+
+ //QStringList badge_letters;
+ auto letterMaterials = badge_letters_.isEmpty()?
+    get_letter_materials(outer_badge_color, inner_badge_color, &badge_letters_)
+  : get_letter_materials(outer_badge_color, inner_badge_color);
 
  for (int i = 0; i < faces.size(); ++i)
  {
-  qDebug() << "Label: " << text.arg(badge_letters[i]);
+  qDebug() << "Label: " << text.arg(badge_letters_[i]);
 
   const auto &face = faces[i];
 
-  auto *labelEntity = new Qt3DCore::QEntity(existingCubeEntity);
+  auto *labelEntity = new Qt3DCore::QEntity(existing_cube_entity);
   auto *transform = new Qt3DCore::QTransform(labelEntity);
   transform->setTranslation(face.pos);
   transform->setRotation(face.rot);
@@ -321,33 +375,22 @@ void add_labels_to_cube(Qt3DCore::QEntity *sceneroot_entity, Qt3DCore::QEntity *
 
 
   letterEntity->addComponent(letterMesh);
+
+
   letterEntity->addComponent(letterTransform);
+
+
   letterEntity->addComponent(letterMaterials[i]);
+
+#ifdef HIDE
+
+#endif //def HIDE
  }
-
- //    for (int i = 0; i setTranslation(face.pos);
- //        transform->setRotation(face.rot);
-
- //        labelEntity->addComponent(planeMesh);
- //        labelEntity->addComponent(transform);
- //        labelEntity->addComponent(material);
-
- //        // Child 'a'-'f' letter overlay (inherits face.pos and face.rot)
- //        auto *letterEntity = new Qt3DCore::QEntity(labelEntity);
- //        auto *letterTransform = new Qt3DCore::QTransform(letterEntity);
- //        // QPlaneMesh normal is +Y: Y = 0.001f prevents z-fighting; X/Z place the letter on the face
- //        letterTransform->setTranslation(QVector3D(cubeSize * 0.30f, 0.001f, cubeSize * 0.30f));
-
- //        letterEntity->addComponent(letterMesh);
- //        letterEntity->addComponent(letterTransform);
- //        letterEntity->addComponent(letterMaterials[i]);
- //    }
 
 }
 
 
-
-static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_entity,
+Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_entity,
   QVector<int> starts, QVector<u1> color_codes,
 #if DEBUG_COLOR_CODES
   QVector<int> cca,
@@ -359,7 +402,7 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_e
  int y_start = starts.value(1, 3);
  int z_start = starts.value(2, 1);
 
- Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(root_entity);
+ Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(root_entity_);
 
  // Share one mesh across all cubes for better performance
  Qt3DExtras::QCuboidMesh* cuboidMesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
@@ -445,11 +488,12 @@ static Qt3DCore::QEntity* create_cube_universe_lattice(Qt3DCore::QEntity* root_e
                                ));
     cubeEntity->addComponent(transform);
 
+ // //
     QString label = QString("%1, %2, %3\n%4, %5, %6\n(%7%8)")
       .arg(xxs).arg(yys).arg(zzs)
       .arg(x).arg(y).arg(z).arg(count).arg("%1");
 
-    add_labels_to_cube(root_entity, cubeEntity, label, 1.0f);
+    add_labels_to_cube(cubeEntity, label, 1.0f);
 
    }
   }
