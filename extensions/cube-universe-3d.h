@@ -18,6 +18,10 @@
 #include <Qt3DRender/QPointLight>
 #include <Qt3DExtras/QTextureMaterial>
 
+#include <Qt3DExtras/QPlaneMesh>
+#include <Qt3DRender/QTexture>
+#include <Qt3DRender/QPaintedTextureImage>
+
 
 #include <QMouseEvent>
 
@@ -27,6 +31,7 @@
 
 #include "global-types.h"
 
+class TransparentTextTexture;
 
 class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
@@ -35,19 +40,59 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
    Qt3DRender::QPointLight* light = nullptr;
    Qt3DCore::QTransform* light_transform = nullptr;
 
-   Qt3DCore::QEntity* lattice_root;
-   Qt3DCore::QTransform* lattice_transform;
+   Qt3DCore::QEntity* lattice_root = nullptr;
+   Qt3DCore::QTransform* lattice_transform = nullptr;
 
    void cleanup()
    {
-    delete light_transform;
-    delete light;
-    delete light_entity;
+//    light_transform->deleteLater();
+//    light->deleteLater();
+//    light_entity->deleteLater();
 
-    delete lattice_transform;
-    delete lattice_root;
+//    lattice_transform->deleteLater();
+//    lattice_root->deleteLater();
    }
  };
+
+
+ struct FaceTransform {
+  QVector3D pos;
+  QQuaternion rot;
+ };
+
+ struct Cube_Texture_Face_Data {
+   Qt3DCore::QEntity* label_entity = nullptr;
+   Qt3DCore::QTransform* label_transform = nullptr;
+
+   Qt3DCore::QEntity* letter_entity = nullptr;
+   Qt3DCore::QTransform* letter_transform = nullptr;
+
+   void cleanup()
+   {
+//    label_entity->deleteLater();
+//    label_transform->deleteLater();
+//    letter_entity->deleteLater();
+//    letter_transform->deleteLater();
+   }
+ };
+
+ struct Cube_Texture_Data {
+
+  Qt3DCore::QEntity* cube_entity = nullptr;
+  Qt3DRender::QTexture2D* texture = nullptr;
+  TransparentTextTexture* texture_image = nullptr;
+
+  Qt3DExtras::QTextureMaterial* material = nullptr;
+  Qt3DExtras::QPlaneMesh* plane_mesh = nullptr;
+
+  Qt3DExtras::QPlaneMesh* letter_mesh = nullptr;
+
+  QVector<Cube_Texture_Face_Data> face_data;
+
+  void cleanup();
+ };
+
+ QVector<Cube_Texture_Data> data_per_cube_;
 
  Transients transients_;
 
@@ -78,6 +123,8 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
  u2 current_n_ = 0;
  u2 current_r_ = 0;
 
+ u2 reset_count_ = 0;
+
  QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> letter_materials_cache_;
 
  void add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
@@ -100,6 +147,8 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 public:
 
  explicit Cube_Universe_3D();
+
+ void cleanup();
 
  void reset(u2 d, u2 c, u2 s, u2 n, u2 r);
 

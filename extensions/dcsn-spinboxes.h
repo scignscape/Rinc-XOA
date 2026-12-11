@@ -46,6 +46,21 @@ public:
 
  ACCESSORS(QHBoxLayout* ,spinboxes_layout)
 
+ void reset(u2 d, u2 c, u2 s, u2 n, u2 r)
+ {
+  const QSignalBlocker _d(qsb_d_);
+  const QSignalBlocker _c(qsb_c_);
+  const QSignalBlocker _s(qsb_s_);
+  const QSignalBlocker _n(qsb_n_);
+  const QSignalBlocker _r(qsb_r_);
+  qsb_d_->setValue(d);
+  qsb_c_->setValue(c);
+  qsb_s_->setValue(s);
+  qsb_n_->setValue(n);
+  qsb_r_->setValue(r);
+ }
+
+
  void get_values(u4& d, u4& c, u4& s, u4& n, u4& r)
  {
   d = qsb_d_->text().toInt();

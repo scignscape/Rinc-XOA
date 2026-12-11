@@ -41,7 +41,13 @@ void Cube_Universe_View::spinbox_update()
  spinboxes_.get_values(d, c, s, n, r);
  qDebug() << "d, c, s, n = %1 %2 %3 %4"_qt.arg(d).arg(c).arg(s).arg(n);
 
- cu3d_->do_setup(d, c, s, n, r);
+ cu3d_->reset(d, c, s, n, r);
+
+//? cu3d_->do_setup(d, c, s, n, r);
+
+ //spinboxes_.reset(2, 3, 1, 19, 3);
+
+ //cu3d_->reset(2, 3, 1, 19, 3);
 
 }
 
