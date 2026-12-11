@@ -18,6 +18,8 @@
 
 #include <tuple>
 
+#include <qsortpolicy.h>
+
 
 #include <QMouseEvent>
 
@@ -210,7 +212,12 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
  //return app.exec();
 }
 
+void Cube_Universe_3D::Cube_Entity_Data::cleanup()
+{
+ cube_entity->setParent(static_cast<Qt3DCore::QNode *>(nullptr));
+ cube_entity->deleteLater();
 
+}
 
 
 class TransparentTextTexture : public Qt3DRender::QPaintedTextureImage
@@ -283,8 +290,6 @@ void Cube_Universe_3D::Cube_Texture_Data::cleanup()
 // texture_image->deleteLater();
 // texture->deleteLater();
 // letter_mesh->deleteLater();
- cube_entity->setParent(static_cast<Qt3DCore::QNode *>(nullptr));
- cube_entity->deleteLater();
 }
 
 // Helper to create/cache the 6 letter materials once per text_color
@@ -351,7 +356,7 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
  QString label_text = text.arg("");
 
  // Offset slightly beyond half the cube size to prevent z-fighting
- const float offset = (cube_size * 0.6f) + 0.002f;
+ const float offset = (cube_size * 0.5f) + 0.002f;
 
  const QList<FaceTransform> faces = {
   { { 0.0f,    0.0f,  offset}, QQuaternion::fromEulerAngles( 90.0f,   0.0f, 0.0f) }, // Front (+Z)
@@ -367,7 +372,7 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
  data_per_cube_.push_back({});
  Cube_Texture_Data& ctd = data_per_cube_.last();
 
- ctd.cube_entity = existing_cube_entity;
+ //?ctd.cube_entity = existing_cube_entity;
 
  ctd.texture = new Qt3DRender::QTexture2D(existing_cube_entity);
  ctd.texture_image = new TransparentTextTexture(label_text, QColor(), QColor(),
@@ -400,25 +405,29 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
     get_letter_materials(outer_badge_color, inner_badge_color, &badge_letters_)
   : get_letter_materials(outer_badge_color, inner_badge_color);
 
+ Qt3DRender::QFrameGraphNode *leaf = defaultFrameGraph();
+ while (true) {
+     Qt3DRender::QFrameGraphNode *nextChild = nullptr;
+     for (Qt3DCore::QNode *node : leaf->childNodes()) {
+         if (auto *fgNode = qobject_cast<Qt3DRender::QFrameGraphNode *>(node)) {
+             nextChild = fgNode;
+             break;
+         }
+     }
+     if (!nextChild) {
+         break;
+     }
+     leaf = nextChild;
+ }
+
+ Qt3DRender::QSortPolicy* sortPolicy = new Qt3DRender::QSortPolicy(leaf);
+ sortPolicy->setSortTypes(QVector<Qt3DRender::QSortPolicy::SortType>
+   {Qt3DRender::QSortPolicy::BackToFront});
+
  for (int i = 0; i < faces.size(); ++i)
  {
   const auto& face = faces[i];
   Cube_Texture_Face_Data& fd = ctd.face_data[i];
-
-//  . Detach old entities immediately before deleteLater() (eliminates the overlap):
-//  Wherever you clear the previous scene on spinbox change, you must unparent the old entities synchronously before calling deleteLater() so two sets of cubes never coexist in the scene graph:
-  // When clearing old cubes:
-//  oldCubeEntity->setParent(static_cast<Qt3DCore::QNode *>(nullptr));
-//  oldCubeEntity->deleteLater();
-
-//#include <Qt3DRender/QSortPolicy>
-//#include <Qt3DExtras/QForwardRenderer>
-
-// In setup():
-//auto *sortPolicy = new Qt3DRender::QSortPolicy(view->defaultFrameGraph());
-//sortPolicy->setSortTypes({ Qt3DRender::QSortPolicy::BackToFront });
-//Add QSortPolicy with BackToFront to view->defaultFrameGraph() (guarantees transparent labels always draw after opaque cubes):
-//In Qt3DExtras::Qt3DWindow, transparent materials (QTextureMaterial with alpha blending) are not guaranteed to render after opaque materials (QPhongMaterial / QDiffuseSpecularMaterial) unless the framegraph includes a back-to-front sort policy. Add this once during your initial setup():
 
   fd.label_entity = new Qt3DCore::QEntity(existing_cube_entity);
   fd.label_transform = new Qt3DCore::QTransform(fd.label_entity);
@@ -469,10 +478,12 @@ Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::Q
  Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(root_entity_);
 
  // Share one mesh across all cubes for better performance
- Qt3DExtras::QCuboidMesh* cuboidMesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
- cuboidMesh->setXExtent(cubeSize);
- cuboidMesh->setYExtent(cubeSize);
- cuboidMesh->setZExtent(cubeSize);
+
+
+ current_lattice_transients_.cuboid_mesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
+ current_lattice_transients_.cuboid_mesh->setXExtent(cubeSize);
+ current_lattice_transients_.cuboid_mesh->setYExtent(cubeSize);
+ current_lattice_transients_.cuboid_mesh->setZExtent(cubeSize);
 
  const float x_offset = ((gridSize_x - 1) * spacing) * 0.5f;
  const float y_offset = ((gridSize_y - 1) * spacing) * 0.5f;
@@ -531,26 +542,28 @@ Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::Q
     QColor cube_color = colors.value(color_code, Qt::gray);
     //    QColor cube_color = colors.value(cca_color, Qt::white);
 
+    current_lattice_transients_.lattice_data_per_cube.push_back({});
+    Cube_Entity_Data& ced = current_lattice_transients_.lattice_data_per_cube.last();
 
-    Qt3DCore::QEntity* cubeEntity = new Qt3DCore::QEntity(latticeRoot);
-    cubeEntity->addComponent(cuboidMesh);
+    ced.cube_entity = new Qt3DCore::QEntity(latticeRoot);
+    ced.cube_entity->addComponent(current_lattice_transients_.cuboid_mesh);
 
-    Qt3DExtras::QPhongMaterial* material = new Qt3DExtras::QPhongMaterial(cubeEntity);
-    material->setDiffuse(cube_color);
+    ced.material = new Qt3DExtras::QPhongMaterial(ced.cube_entity);
+    ced.material->setDiffuse(cube_color);
     //    material->setDiffuse(QColor::fromRgbF(
     //                          static_cast<float>(x) / qMax(1, gridSize - 1),
     //                          static_cast<float>(y) / qMax(1, gridSize - 1),
     //                          static_cast<float>(z) / qMax(1, gridSize - 1)
     //                          ));
-    cubeEntity->addComponent(material);
+    ced.cube_entity->addComponent(ced.material);
 
-    auto *transform = new Qt3DCore::QTransform(cubeEntity);
-    transform->setTranslation(QVector3D(
+    ced.transform = new Qt3DCore::QTransform(ced.cube_entity);
+    ced.transform->setTranslation(QVector3D(
                                x * spacing - x_offset,
                                y * spacing - y_offset,
                                z * spacing - z_offset
                                ));
-    cubeEntity->addComponent(transform);
+    ced.cube_entity->addComponent(ced.transform);
 
  // //
 
@@ -561,7 +574,7 @@ Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::Q
        .arg(xxs).arg(yys).arg(zzs)
        .arg(x).arg(y).arg(z).arg(count).arg("%1");
 
-     add_labels_to_cube(cubeEntity, label, 1.0f);
+     add_labels_to_cube(ced.cube_entity, label, 1.0f);
     }
 
    }

@@ -35,6 +35,23 @@ class TransparentTextTexture;
 
 class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
+ struct Cube_Entity_Data {
+   Qt3DCore::QEntity* cube_entity = nullptr;
+   Qt3DExtras::QPhongMaterial* material = nullptr;
+   Qt3DCore::QTransform* transform = nullptr;
+
+   void cleanup();
+ };
+
+ struct Lattice_Transients {
+   Qt3DExtras::QCuboidMesh* cuboid_mesh = nullptr;
+   QVector<Cube_Entity_Data> lattice_data_per_cube;
+
+   void cleanup();
+ };
+
+ Lattice_Transients current_lattice_transients_;
+
  struct Transients {
    Qt3DCore::QEntity* light_entity = nullptr;
    Qt3DRender::QPointLight* light = nullptr;
@@ -45,12 +62,12 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
    void cleanup()
    {
-//    light_transform->deleteLater();
-//    light->deleteLater();
-//    light_entity->deleteLater();
+    light_transform->deleteLater();
+    light->deleteLater();
+    light_entity->deleteLater();
 
-//    lattice_transform->deleteLater();
-//    lattice_root->deleteLater();
+    lattice_transform->deleteLater();
+    lattice_root->deleteLater();
    }
  };
 
@@ -78,7 +95,7 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  struct Cube_Texture_Data {
 
-  Qt3DCore::QEntity* cube_entity = nullptr;
+//  Qt3DCore::QEntity* cube_entity = nullptr;
   Qt3DRender::QTexture2D* texture = nullptr;
   TransparentTextTexture* texture_image = nullptr;
 
