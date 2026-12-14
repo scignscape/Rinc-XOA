@@ -123,6 +123,10 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  Qt3DCore::QEntity* root_entity_ = nullptr;
  Qt3DCore::QTransform* lattice_transform_ = nullptr;
+
+ Qt3DCore::QEntity* lattice_offset_entity_ = nullptr;
+ Qt3DCore::QTransform* lattice_offset_transform_ = nullptr;
+
  QPoint last_pos_;
  bool has_last_pos_ = false;
  bool dragging_ = false;
@@ -154,6 +158,10 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  QMap<QVector<u2>, Cube_Entity_Data> she_map_;
 
+  r4 preset_cube_size_ = 0;
+  r4 preset_spacing_ = 0;
+
+ void recalculate_grid_center(u1 x, u1 y, u1 z, u1 shell_size);
 
  void add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
    const QString &text, float cubeSize = 1.0f,

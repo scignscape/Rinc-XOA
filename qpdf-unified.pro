@@ -63,6 +63,15 @@ DEFINES += APPLICATION_VERSION=\\\"$${APPLICATION_VERSION}\\\"
 
 DEFINES += DEBUG_COLOR_CODES=1
 
+
+##  probably 5 or 6 are the best options
+#   Ok to stick with 5 for development
+# DEFINES += ACTUAL_GRID_SIZE=6
+DEFINES += ACTUAL_GRID_SIZE=5
+
+DEFINES += STARTUP_GRID_SIZE=3
+
+
 QT += 3dcore 3drender 3dinput 3dextras
 
 INCLUDEPATH += extensions/utils \

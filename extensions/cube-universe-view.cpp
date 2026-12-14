@@ -3,7 +3,7 @@
 
 
 Cube_Universe_View::Cube_Universe_View()
-  :  spinboxes_(6)
+  :  spinboxes_(ACTUAL_GRID_SIZE)
 {
  setCentralWidget(new QWidget(this));
 

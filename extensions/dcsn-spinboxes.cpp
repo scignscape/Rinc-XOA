@@ -31,7 +31,7 @@ DCSN_Spinboxes::DCSN_Spinboxes(u1 maximum_range, QWidget* spinboxes_parent)
  {
   qsb_r_ = new QSpinBox(spinboxes_parent);
   qsb_r_->setRange(1, maximum_range);
-  qsb_r_->setValue(qMin(maximum_range, (u1) 3));
+  qsb_r_->setValue(qMin(maximum_range, (u1) STARTUP_GRID_SIZE));
  }
  else
    qsb_r_ = nullptr;

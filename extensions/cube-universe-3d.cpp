@@ -208,8 +208,14 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
  // Camera setup
  //Qt3DRender::QCamera* camera = view.camera();
  camera()->lens()->setPerspectiveProjection(45.0f, 16.0f / 9.0f, 0.1f, 1000.0f);
- camera()->setPosition(QVector3D(10.0f, 10.0f, 14.0f));
+
+ camera()->setPosition(QVector3D(6.0f, 6.0f, 5.0f));
  camera()->setViewCenter(QVector3D(0.0f, 0.0f, 0.0f));
+
+
+//? camera()->setPosition(QVector3D(10.0f, 10.0f, 14.0f));
+
+//? camera()->setViewCenter(QVector3D(0.0f, 0.0f, 0.0f));
 
  // // Orbit camera controls
  // Qt3DExtras::QOrbitCameraController* camController = new Qt3DExtras::QOrbitCameraController(root_entity);
@@ -473,7 +479,7 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
   fd.letter_transform = new Qt3DCore::QTransform(fd.letter_entity);
   fd.letter_transform->setTranslation(QVector3D(cube_size * 0.30f, 0.001f, cube_size * 0.30f));
 
-  //?       letterTransform->setTranslation(QVector3D(0.0f, cubeSize * 0.05f, 0.0f));
+  //?       letterTransform->setTranslation(QVector3D(0.0f, cube_size * 0.05f, 0.0f));
 
 //#endif //def HIDE
 
@@ -487,7 +493,7 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
 
 }
 
-inline u2 shellIndex(u1 x, u1 y, u1 z)
+inline u2 shell_index(u1 x, u1 y, u1 z)
 {
  const u2 r = std::max({x, y, z});
  const u2 base = r * r * r;
@@ -504,6 +510,87 @@ inline u2 shellIndex(u1 x, u1 y, u1 z)
  return base + (r + 1) * (r + 1) + r * (r + 1) + x * r + y;
 }
 
+void Cube_Universe_3D::recalculate_grid_center(u1 x, u1 y, u1 z,  u1 shell_size)
+{
+
+ // 1. Full grid centering offsets (same ones you used when creating the cubes)
+ const float full_x = ((ACTUAL_GRID_SIZE - 1) * preset_spacing_) * 0.5f;
+ const float full_y = ((ACTUAL_GRID_SIZE - 1) * preset_spacing_) * 0.5f;
+ const float full_z = ((ACTUAL_GRID_SIZE - 1) * preset_spacing_) * 0.5f;
+
+ // 2. Visible block half-spans (where vis_x, vis_y, vis_z are counts from 1..gridSize)
+ const float vis_half_x = ((x - 1) * preset_spacing_) * 0.5f;
+ const float vis_half_y = ((y - 1) * preset_spacing_) * 0.5f;
+ const float vis_half_z = ((z - 1) * preset_spacing_) * 0.5f;
+
+ // 3. Center of the visible block in local offset_entity_ coordinates
+ const QVector3D new_center {vis_half_x - full_x, vis_half_y - full_y, vis_half_z - full_z};
+
+ // 4. Negate it to slide that center onto lattice_transform_'s (0, 0, 0) pivot
+ lattice_offset_transform_->setTranslation(-new_center);
+
+
+ return;
+
+ if(shell_size == 0)
+   shell_size = std::min({x, y, z});
+ else
+   --shell_size;
+
+
+ qDebug() << "shell size: " << shell_size;
+
+ if(shell_size == 2)
+ {
+//  camera()->setPosition(QVector3D(6.0f, 6.0f, 5.0f));
+//  camera()->setViewCenter(QVector3D(0.0f, 0.0f, 0.0f));
+
+
+  QVector3D newCenter {-2.5, -2.5, -2.5};
+  lattice_offset_transform_->setTranslation(-newCenter);
+
+//  camera()->setPosition(QVector3D(3.5f, 3.5f, 2.5f));
+//  camera()->setViewCenter(QVector3D(-2.5f, -2.5f, -2.5f));
+
+//  camera()->setPosition(QVector3D(3.5f, 3.5f, 2.5f));
+//  camera()->setViewCenter(QVector3D(-2.5f, -2.5f, -2.5f));
+
+ }
+
+ else if(shell_size == 12)
+ {
+  qDebug() << "Actual default position: " << camera()->position();
+  qDebug() << "Actual default viewCenter: " << camera()->viewCenter();
+
+//  camera()->setPosition(QVector3D(0.0f, 0.0f, 0.0f));
+//  camera()->setViewCenter(QVector3D(0.0f, 0.0f, -100.0f));
+ }
+
+ else
+ {
+  u2 sh = shell_index(x, y, z);
+  Qt3DCore::QEntity* emax = lattice_data_per_cube_[sh].cube_entity;
+  Qt3DCore::QEntity* emin = lattice_data_per_cube_[0].cube_entity;
+
+  // 1. Retrieve the QTransform component attached to each corner entity
+  auto *minTransform = emin->componentsOfType<Qt3DCore::QTransform>().value(0);
+  auto *maxTransform = emax->componentsOfType<Qt3DCore::QTransform>().value(0);
+
+  // 2. Safety check before dereferencing
+  if (minTransform && maxTransform)
+  {
+   // Average the two corner positions to get the exact geometric center
+   QVector3D center = (minTransform->translation() + maxTransform->translation()) * 0.5f;
+
+     // 3. Point your QCamera at the new center
+     // (Optional: preserve your current camera angle and zoom distance)
+   QVector3D offset = camera()->position() - camera()->viewCenter();
+   camera()->setViewCenter(center);
+   camera()->setPosition(center + offset);
+  }
+ }
+}
+
 
 void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_entity,
   QVector<int> starts, QVector<u1> color_codes,
@@ -511,8 +598,11 @@ void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_e
   QVector<int> cca,
 #endif
   QVector<QColor> colors, u1 gridSize_x, u1 gridSize_y, u1 gridSize_z,
-  float spacing, float cubeSize)
+  float spacing, float cube_size)
 {
+ preset_cube_size_ = cube_size;
+ preset_spacing_ = spacing;
+
  int x_start = starts.value(0, 2);
  int y_start = starts.value(1, 3);
  int z_start = starts.value(2, 1);
@@ -521,25 +611,29 @@ void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_e
  {
   lattice_root_ = new Qt3DCore::QEntity(root_entity_);
   cuboid_mesh_ = new Qt3DExtras::QCuboidMesh(lattice_root_);
-  cuboid_mesh_->setXExtent(cubeSize);
-  cuboid_mesh_->setYExtent(cubeSize);
-  cuboid_mesh_->setZExtent(cubeSize);
+  cuboid_mesh_->setXExtent(cube_size);
+  cuboid_mesh_->setYExtent(cube_size);
+  cuboid_mesh_->setZExtent(cube_size);
+
+  lattice_offset_entity_ = new Qt3DCore::QEntity(lattice_root_);
+  lattice_offset_transform_ = new Qt3DCore::QTransform();
+  lattice_offset_entity_->addComponent(lattice_offset_transform_);
  }
  // Share one mesh across all cubes for better performance
 
 
 // current_lattice_transients_.cuboid_mesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
-// current_lattice_transients_.cuboid_mesh->setXExtent(cubeSize);
-// current_lattice_transients_.cuboid_mesh->setYExtent(cubeSize);
-// current_lattice_transients_.cuboid_mesh->setZExtent(cubeSize);
+// current_lattice_transients_.cuboid_mesh->setXExtent(cube_size);
+// current_lattice_transients_.cuboid_mesh->setYExtent(cube_size);
+// current_lattice_transients_.cuboid_mesh->setZExtent(cube_size);
 
  u1 vis_x = gridSize_x;
  u1 vis_y = gridSize_y;
  u1 vis_z = gridSize_z;
 
- gridSize_x = 6;
- gridSize_y = 6;
- gridSize_z = 6;
+ gridSize_x = ACTUAL_GRID_SIZE;
+ gridSize_y = ACTUAL_GRID_SIZE;
+ gridSize_z = ACTUAL_GRID_SIZE;
 
 
 
@@ -620,7 +714,7 @@ void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_e
 
 //    Qt3DCore::QEntity* cube_entity;
 
-    u2 sh = shellIndex(x, y, z);
+    u2 sh = shell_index(x, y, z);
 
 //    sh_map_[{x, y, z}] = sh;
 
@@ -635,7 +729,7 @@ void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_e
       ced.material->setDiffuse(cube_color);
     else
     {
-     ced.cube_entity = new Qt3DCore::QEntity(lattice_root_);
+     ced.cube_entity = new Qt3DCore::QEntity(lattice_offset_entity_);
 
      ced.material = new Qt3DExtras::QPhongMaterial(ced.cube_entity);
      ced.material->setDiffuse(cube_color);
@@ -689,6 +783,10 @@ void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_e
    }
   }
  }
+
+ u1 shell_size = std::min({vis_x, vis_y, vis_z});
+
+ recalculate_grid_center(vis_x, vis_y, vis_z, shell_size);
 
 //? qDebug() << "sh map = " << sh_map_;
 
