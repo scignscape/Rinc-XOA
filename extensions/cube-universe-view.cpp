@@ -3,7 +3,7 @@
 
 
 Cube_Universe_View::Cube_Universe_View()
-  :  spinboxes_(5)
+  :  spinboxes_(6)
 {
  setCentralWidget(new QWidget(this));
 

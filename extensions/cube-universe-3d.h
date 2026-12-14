@@ -10,18 +10,16 @@
 #include <Qt3DCore/QEntity>
 #include <Qt3DCore/QTransform>
 #include <Qt3DExtras/QCuboidMesh>
-#include <Qt3DExtras/QOrbitCameraController>
 #include <Qt3DExtras/QPhongMaterial>
 #include <Qt3DExtras/Qt3DWindow>
 #include <Qt3DExtras/QForwardRenderer>
-#include <Qt3DRender/QCamera>
 #include <Qt3DRender/QPointLight>
 #include <Qt3DExtras/QTextureMaterial>
 
 #include <Qt3DExtras/QPlaneMesh>
 #include <Qt3DRender/QTexture>
 #include <Qt3DRender/QPaintedTextureImage>
-
+#include <Qt3DRender/QObjectPicker>
 
 #include <QMouseEvent>
 
@@ -39,37 +37,45 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
    Qt3DCore::QEntity* cube_entity = nullptr;
    Qt3DExtras::QPhongMaterial* material = nullptr;
    Qt3DCore::QTransform* transform = nullptr;
+   Qt3DRender::QObjectPicker* picker = nullptr;
 
    void cleanup();
  };
 
- struct Lattice_Transients {
-   Qt3DExtras::QCuboidMesh* cuboid_mesh = nullptr;
-   QVector<Cube_Entity_Data> lattice_data_per_cube;
+ QVector<Cube_Entity_Data> lattice_data_per_cube_;
 
-   void cleanup();
- };
+ Qt3DExtras::QCuboidMesh* cuboid_mesh_ = nullptr;
 
- Lattice_Transients current_lattice_transients_;
+// struct Lattice_Transients {
+//   Qt3DExtras::QCuboidMesh* _cuboid_mesh = nullptr;
 
- struct Transients {
-   Qt3DCore::QEntity* light_entity = nullptr;
-   Qt3DRender::QPointLight* light = nullptr;
-   Qt3DCore::QTransform* light_transform = nullptr;
+//   void cleanup();
+// };
 
-   Qt3DCore::QEntity* lattice_root = nullptr;
-   Qt3DCore::QTransform* lattice_transform = nullptr;
+// Lattice_Transients current_lattice_transients_;
 
-   void cleanup()
-   {
-    light_transform->deleteLater();
-    light->deleteLater();
-    light_entity->deleteLater();
+ Qt3DCore::QEntity* light_entity_ = nullptr;
+ Qt3DRender::QPointLight* light_ = nullptr;
+ Qt3DCore::QTransform* light_transform_ = nullptr;
 
-    lattice_transform->deleteLater();
-    lattice_root->deleteLater();
-   }
- };
+ Qt3DCore::QEntity* lattice_root_ = nullptr;
+
+// struct Transients {
+
+//   Qt3DCore::QTransform* lattice_transform = nullptr;
+
+//   void cleanup()
+//   {
+
+////    light_transform->deleteLater();
+////    light->deleteLater();
+////    light_entity->deleteLater();
+////    light_entity->setParent(static_cast<Qt3DCore::QNode *>(nullptr));
+
+//    lattice_transform->deleteLater();
+////    lattice_root->deleteLater();
+//   }
+// };
 
 
  struct FaceTransform {
@@ -111,12 +117,12 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  QVector<Cube_Texture_Data> data_per_cube_;
 
- Transients transients_;
+//? Transients transients_;
 
  QStringList badge_letters_;
 
  Qt3DCore::QEntity* root_entity_ = nullptr;
- Qt3DCore::QTransform* transform_ = nullptr;
+ Qt3DCore::QTransform* lattice_transform_ = nullptr;
  QPoint last_pos_;
  bool has_last_pos_ = false;
  bool dragging_ = false;
@@ -144,18 +150,23 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> letter_materials_cache_;
 
+ QMap<QVector<u2>, u2> sh_map_;
+
+ QMap<QVector<u2>, Cube_Entity_Data> she_map_;
+
+
  void add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
    const QString &text, float cubeSize = 1.0f,
    const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
    const QColor &inner_badge_color = Qt::black);
 
- Qt3DCore::QEntity* create_cube_universe_lattice(//Qt3DCore::QEntity* root_entity,
+ void create_cube_universe_lattice(//Qt3DCore::QEntity* root_entity,
    QVector<int> starts, QVector<u1> color_codes,
  #if DEBUG_COLOR_CODES
    QVector<int> cca,
  #endif
    QVector<QColor> colors,
-   int gridSize_x = 3, int gridSize_y = 3, int gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
+   u1 gridSize_x = 3, u1 gridSize_y = 3, u1 gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
 
  QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
    const QColor& outline_color, const QColor& inner_color,//, const QColor& text_color,
@@ -207,14 +218,14 @@ protected:
 
  void mouseMoveEvent(QMouseEvent *event) override
  {
-  if (dragging_ && transform_)
+  if (dragging_ && lattice_transform_)
   {
    const QPoint delta = event->pos() - last_pos_;
    last_pos_ = event->pos();
 
    const QQuaternion rotY = QQuaternion::fromAxisAndAngle(QVector3D(0.0f, 1.0f, 0.0f), delta.x() * 0.4f);
    const QQuaternion rotX = QQuaternion::fromAxisAndAngle(QVector3D(1.0f, 0.0f, 0.0f), delta.y() * 0.4f);
-   transform_->setRotation(rotY * rotX * transform_->rotation());
+   lattice_transform_->setRotation(rotY * rotX * lattice_transform_->rotation());
   }
 
   Qt3DExtras::Qt3DWindow::mouseMoveEvent(event);
@@ -231,12 +242,12 @@ protected:
 
  void wheelEvent(QWheelEvent *event) override
  {
-  if(transform_)
+  if(lattice_transform_)
   {
    const float delta = event->angleDelta().y() / 120.0f;
    const float factor = qPow(1.1f, delta); // Smooth 10% step per notch
-   const float newScale = qBound(0.1f, transform_->scale() * factor, 10.0f);
-   transform_->setScale(newScale);
+   const float newScale = qBound(0.1f, lattice_transform_->scale() * factor, 10.0f);
+   lattice_transform_->setScale(newScale);
   }
   Qt3DExtras::Qt3DWindow::wheelEvent(event);
  }

@@ -27,7 +27,7 @@
 
 
 Cube_Universe_3D::Cube_Universe_3D()//Qt3DCore::QTransform* targetTransform)
- : transform_(nullptr)
+// : transform_(nullptr)
 {
 
 }
@@ -125,6 +125,11 @@ void Cube_Universe_3D::reset(u2 d, u2 c, u2 s, u2 n, u2 r)
  do_setup(d, c, s, n, r);
 }
 
+
+#include <Qt3DCore/QEntity>
+#include <Qt3DRender/QObjectPicker>
+
+
 void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
 {
  add_color_codes(n, r, d, c, s);
@@ -140,45 +145,63 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
   // Qt3DCore::QEntity* old_root_entity = root_entity_;
 
    //?if(old_root_entity)
-  transients_.cleanup();
+  //?transients_.cleanup();
  }
  else
  {
   root_entity_ = new Qt3DCore::QEntity();
+
+  light_entity_ = new Qt3DCore::QEntity(root_entity_);
+  light_ = new Qt3DRender::QPointLight(light_entity_);
+
+  light_->setColor(Qt::white);
+  light_->setIntensity(1.5f);
+  light_entity_->addComponent(light_);
+
+  light_transform_ = new Qt3DCore::QTransform(light_entity_);
+  light_transform_->setTranslation(QVector3D(15.0f, 20.0f, 15.0f));
+  light_entity_->addComponent(light_transform_);
+
+
+//  // 1. Create the entity and picker
+//  auto *entity = new Qt3DCore::QEntity(rootEntity);
+//  auto *picker = new Qt3DRender::QObjectPicker(entity);
+
+//// 2. Enable hover tracking (disabled by default)
+//  picker->setHoverEnabled(true);
+
+//// 3. Connect to the hover signals
+//QObject::connect(picker, &Qt3DRender::QObjectPicker::entered, []() {
+//    qDebug() addComponent(picker);
+
  }
 
- if(transients_.lattice_root)
- {
-  transients_.lattice_root->setParent(static_cast<Qt3DCore::QNode*>(nullptr));
-  transients_.lattice_root->deleteLater();
- }
+// if(transients_.lattice_root)
+// {
+//  //?transients_.lattice_root->setParent(static_cast<Qt3DCore::QNode*>(nullptr));
+//  //?transients_.lattice_root->deleteLater();
+// }
 
 
  // Light source
- transients_.light_entity = new Qt3DCore::QEntity(root_entity_);
- transients_.light = new Qt3DRender::QPointLight(transients_.light_entity);
-
- transients_.light->setColor(Qt::white);
- transients_.light->setIntensity(1.5f);
- transients_.light_entity->addComponent(transients_.light);
-
- transients_.light_transform = new Qt3DCore::QTransform(transients_.light_entity);
- transients_.light_transform->setTranslation(QVector3D(15.0f, 20.0f, 15.0f));
- transients_.light_entity->addComponent(transients_.light_transform);
 
  // Build 3x3x3 cube lattice centered at origin
- transients_.lattice_root = create_cube_universe_lattice({d, c, s}, color_codes_,
+ //transients_.lattice_root =
+ create_cube_universe_lattice({d, c, s}, color_codes_,
    #if DEBUG_COLOR_CODES
    alt_color_codes_,
    #endif
-   {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_});
+   {default_231_color_, converges_color_, cycles_color_, diverges_color_, indeterminate_color_},
+   r, r, r);
 
- transients_.lattice_transform = new Qt3DCore::QTransform(transients_.lattice_root);
- transients_.lattice_root->addComponent(transients_.lattice_transform);
-
+ if(!lattice_transform_)
+ {
+  lattice_transform_ = new Qt3DCore::QTransform(lattice_root_);
+  lattice_root_->addComponent(lattice_transform_);
+ }
  //Cube_Universe_3D* view(latticeTransform);
 
- transform_ = transients_.lattice_transform;
+ //transform_ = transients_.lattice_transform;
 
  defaultFrameGraph()->setClearColor(QColor(QStringLiteral("#1e2229")));
 
@@ -200,6 +223,8 @@ void Cube_Universe_3D::do_setup(u2 d, u2 c, u2 s, u2 n, u2 r)
 //   delete old_root_entity;
 // else
 // {
+
+ light_->setIntensity(light_->intensity() == 1.5f ? 1.5001f : 1.5f);
 
  if(reset_count_ == 0)
  {
@@ -392,10 +417,10 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
  ctd.plane_mesh->setHeight(cube_size);
 
 
-// float badgeSize = cube_size * 0.8f;
-// ctd.letter_mesh = new Qt3DExtras::QPlaneMesh(existing_cube_entity);
-// ctd.letter_mesh->setWidth(badgeSize);
-// ctd.letter_mesh->setHeight(badgeSize);
+ float badgeSize = cube_size * 0.8f;
+ ctd.letter_mesh = new Qt3DExtras::QPlaneMesh(existing_cube_entity);
+ ctd.letter_mesh->setWidth(badgeSize);
+ ctd.letter_mesh->setHeight(badgeSize);
 
  ctd.face_data.resize(faces.size());
 
@@ -438,7 +463,7 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
   fd.label_entity->addComponent(fd.label_transform);
   fd.label_entity->addComponent(ctd.material);
 
-#ifdef HIDE
+//#ifdef HIDE
 
   qDebug() << "Label: " << text.arg(badge_letters_[i]);
 
@@ -450,11 +475,11 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
 
   //?       letterTransform->setTranslation(QVector3D(0.0f, cubeSize * 0.05f, 0.0f));
 
-#endif //def HIDE
+//#endif //def HIDE
 
-//  fd.letter_entity->addComponent(ctd.letter_mesh);
-//  fd.letter_entity->addComponent(fd.letter_transform);
-//  fd.letter_entity->addComponent(letterMaterials[i]);
+  fd.letter_entity->addComponent(ctd.letter_mesh);
+  fd.letter_entity->addComponent(fd.letter_transform);
+  fd.letter_entity->addComponent(letterMaterials[i]);
 
 
  }
@@ -462,28 +487,61 @@ void Cube_Universe_3D::add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entit
 
 }
 
+inline u2 shellIndex(u1 x, u1 y, u1 z)
+{
+ const u2 r = std::max({x, y, z});
+ const u2 base = r * r * r;
 
-Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_entity,
+ if (x == r)
+ {
+  return base + y * (r + 1) + z;
+ }
+ if (y == r)
+ {
+  return base + (r + 1) * (r + 1) + x * (r + 1) + z;
+ }
+ // z == r (with x < r and y < r)
+ return base + (r + 1) * (r + 1) + r * (r + 1) + x * r + y;
+}
+
+
+void Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::QEntity* root_entity,
   QVector<int> starts, QVector<u1> color_codes,
 #if DEBUG_COLOR_CODES
   QVector<int> cca,
 #endif
-  QVector<QColor> colors, int gridSize_x, int gridSize_y, int gridSize_z,
+  QVector<QColor> colors, u1 gridSize_x, u1 gridSize_y, u1 gridSize_z,
   float spacing, float cubeSize)
 {
  int x_start = starts.value(0, 2);
  int y_start = starts.value(1, 3);
  int z_start = starts.value(2, 1);
 
- Qt3DCore::QEntity* latticeRoot = new Qt3DCore::QEntity(root_entity_);
-
+ if(!lattice_root_)
+ {
+  lattice_root_ = new Qt3DCore::QEntity(root_entity_);
+  cuboid_mesh_ = new Qt3DExtras::QCuboidMesh(lattice_root_);
+  cuboid_mesh_->setXExtent(cubeSize);
+  cuboid_mesh_->setYExtent(cubeSize);
+  cuboid_mesh_->setZExtent(cubeSize);
+ }
  // Share one mesh across all cubes for better performance
 
 
- current_lattice_transients_.cuboid_mesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
- current_lattice_transients_.cuboid_mesh->setXExtent(cubeSize);
- current_lattice_transients_.cuboid_mesh->setYExtent(cubeSize);
- current_lattice_transients_.cuboid_mesh->setZExtent(cubeSize);
+// current_lattice_transients_.cuboid_mesh = new Qt3DExtras::QCuboidMesh(latticeRoot);
+// current_lattice_transients_.cuboid_mesh->setXExtent(cubeSize);
+// current_lattice_transients_.cuboid_mesh->setYExtent(cubeSize);
+// current_lattice_transients_.cuboid_mesh->setZExtent(cubeSize);
+
+ u1 vis_x = gridSize_x;
+ u1 vis_y = gridSize_y;
+ u1 vis_z = gridSize_z;
+
+ gridSize_x = 6;
+ gridSize_y = 6;
+ gridSize_z = 6;
+
+
 
  const float x_offset = ((gridSize_x - 1) * spacing) * 0.5f;
  const float y_offset = ((gridSize_y - 1) * spacing) * 0.5f;
@@ -491,11 +549,15 @@ Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::Q
 
  unsigned int count = 0, mask = 3;
 
- for (int x = 0; x < gridSize_x; ++x)
+ if(lattice_data_per_cube_.size() < (gridSize_x * gridSize_y * gridSize_z))
+   lattice_data_per_cube_.resize(gridSize_x * gridSize_y * gridSize_z);
+
+
+ for (u1 x = 0; x < gridSize_x; ++x)
  {
-  for (int y = 0; y < gridSize_y; ++y)
+  for (u1 y = 0; y < gridSize_y; ++y)
   {
-   for (int z = 0; z < gridSize_z; ++z)
+   for (u1 z = 0; z < gridSize_z; ++z)
    {
     //    if(color_codes.size())
     //    {
@@ -505,81 +567,141 @@ Qt3DCore::QEntity* Cube_Universe_3D::create_cube_universe_lattice(// Qt3DCore::Q
     //     qDebug() << "t3 = " << t3;
     //    }
 
+    bool invisible = (x >= vis_x) || (y >= vis_y) || (z >= vis_z);
+    bool visible = !invisible;
 
-    int color_code = color_codes.isEmpty()? 0 : ( (color_codes.first() & mask) >> ((count % 4) << 1) );
-    ++count;
+    QColor cube_color;
 
-    if(count % 4) // not starting a new int
-     mask <<= 2;
-    else
+    int xxs = 0;
+    int yys = 0;
+    int zzs = 0;
+
+    if(visible)
     {
-     mask = 3;
-     if(!color_codes.isEmpty())
-      color_codes.takeFirst();
+     int color_code = color_codes.isEmpty()? 0 : ( (color_codes.first() & mask) >> ((count % 4) << 1) );
+     ++count;
+
+     if(count % 4) // not starting a new int
+       mask <<= 2;
+     else
+     {
+      mask = 3;
+      if(!color_codes.isEmpty())
+        color_codes.takeFirst();
+     }
+
+     xxs = x + x_start;
+     yys = y + y_start;
+     zzs = z + z_start;
+
+     if(xxs != 2)
+       ++color_code;
+     else if(yys != 3)
+       ++color_code;
+     else if(zzs != 1)
+       ++color_code;
+     else
+       color_code = 0;
+
+ #if DEBUG_COLOR_CODES
+     int cca_color = cca.takeFirst();
+     qDebug() << "color code = " << color_code;
+     qDebug() << "cca color = " << cca_color;
+     if(cca_color != color_code)
+       qDebug() << "  -> mismatch";
+ #endif
+
+     cube_color = colors.value(color_code, Qt::gray);
     }
 
-    int xxs = x + x_start;
-    int yys = y + y_start;
-    int zzs = z + z_start;
+    else cube_color = Qt::gray;
 
-    if(xxs != 2)
-     ++color_code;
-    else if(yys != 3)
-     ++color_code;
-    else if(zzs != 1)
-     ++color_code;
+//?    current_lattice_transients_.lattice_data_per_cube.push_back({});
+
+//    Qt3DCore::QEntity* cube_entity;
+
+    u2 sh = shellIndex(x, y, z);
+
+//    sh_map_[{x, y, z}] = sh;
+
+//    if(!she_map_.contains({x, y, z}))
+//      she_map_[{x, y, z}] = Cube_Entity_Data();
+
+    Cube_Entity_Data& ced = lattice_data_per_cube_[sh];
+
+//    Cube_Entity_Data& ced = she_map_[{x, y, z}];
+
+    if(ced.cube_entity)
+      ced.material->setDiffuse(cube_color);
     else
-     color_code = 0;
+    {
+     ced.cube_entity = new Qt3DCore::QEntity(lattice_root_);
 
-#if DEBUG_COLOR_CODES
-    int cca_color = cca.takeFirst();
-    qDebug() << "color code = " << color_code;
-    qDebug() << "cca color = " << cca_color;
-    if(cca_color != color_code)
-     qDebug() << "  -> mismatch";
-#endif
+     ced.material = new Qt3DExtras::QPhongMaterial(ced.cube_entity);
+     ced.material->setDiffuse(cube_color);
+     ced.cube_entity->addComponent(ced.material);
 
-    QColor cube_color = colors.value(color_code, Qt::gray);
-    //    QColor cube_color = colors.value(cca_color, Qt::white);
+     ced.transform = new Qt3DCore::QTransform(ced.cube_entity);
+     ced.transform->setTranslation(QVector3D(
+                                x * spacing - x_offset,
+                                y * spacing - y_offset,
+                                z * spacing - z_offset
+                                ));
+     ced.cube_entity->addComponent(ced.transform);
 
-    current_lattice_transients_.lattice_data_per_cube.push_back({});
-    Cube_Entity_Data& ced = current_lattice_transients_.lattice_data_per_cube.last();
+     ced.picker = new Qt3DRender::QObjectPicker(ced.cube_entity);
+     ced.picker->setHoverEnabled(true);
+     ced.cube_entity->addComponent(ced.picker);
+     ced.cube_entity->addComponent(cuboid_mesh_);
 
-    ced.cube_entity = new Qt3DCore::QEntity(latticeRoot);
-    ced.cube_entity->addComponent(current_lattice_transients_.cuboid_mesh);
+    }
 
-    ced.material = new Qt3DExtras::QPhongMaterial(ced.cube_entity);
-    ced.material->setDiffuse(cube_color);
+    if(invisible)
+      ced.cube_entity->setEnabled(false);
+    else
+      ced.cube_entity->setEnabled(true);
+
+    if(visible)
+    {
+     bool visible_labels = true;
+     QString label = QString("%1, %2, %3\n%4, %5, %6\n(%7%8)")
+       .arg(xxs).arg(yys).arg(zzs)
+       .arg(x).arg(y).arg(z).arg(sh).arg("%1");
+
+     if(visible_labels)
+       add_labels_to_cube(ced.cube_entity, label, 1.0f);
+    }
+
+
     //    material->setDiffuse(QColor::fromRgbF(
     //                          static_cast<float>(x) / qMax(1, gridSize - 1),
     //                          static_cast<float>(y) / qMax(1, gridSize - 1),
     //                          static_cast<float>(z) / qMax(1, gridSize - 1)
     //                          ));
-    ced.cube_entity->addComponent(ced.material);
 
-    ced.transform = new Qt3DCore::QTransform(ced.cube_entity);
-    ced.transform->setTranslation(QVector3D(
-                               x * spacing - x_offset,
-                               y * spacing - y_offset,
-                               z * spacing - z_offset
-                               ));
-    ced.cube_entity->addComponent(ced.transform);
 
- // //
 
-    //if(reset_count_ == 0)
-    if(reset_count_ < 20)
-    {
-     QString label = QString("%1, %2, %3\n%4, %5, %6\n(%7%8)")
-       .arg(xxs).arg(yys).arg(zzs)
-       .arg(x).arg(y).arg(z).arg(count).arg("%1");
+//    QObject::connect(ced.picker, &Qt3DRender::QObjectPicker::entered, [label]() {
+//      qDebug() << "Current cube: " << label;
+//    });
 
-     add_labels_to_cube(ced.cube_entity, label, 1.0f);
-    }
 
    }
   }
  }
 
- return latticeRoot;
+//? qDebug() << "sh map = " << sh_map_;
+
+// return;
+
+// while(count < lattice_data_per_cube_.size())
+// {
+//  Cube_Entity_Data& ced = lattice_data_per_cube_[count];
+//  ced.cube_entity->setEnabled(false);
+//  ++count;
+// }
+
+// qDebug() << "count = " << count;
+
+// return latticeRoot;
 }
