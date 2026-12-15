@@ -62,6 +62,7 @@ DEFINES += APPLICATION_VERSION=\\\"$${APPLICATION_VERSION}\\\"
 ## extensions
 
 DEFINES += DEBUG_COLOR_CODES=1
+DEFINES += DEBUG_CUBE_LABELS=0
 
 
 ##  probably 5 or 6 are the best options

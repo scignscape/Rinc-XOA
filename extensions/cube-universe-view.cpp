@@ -10,6 +10,7 @@ Cube_Universe_View::Cube_Universe_View()
  main_layout_ = new QVBoxLayout;
 
  cu3d_ = new Cube_Universe_3D;
+ cu3d_->set_parent_view(this);
 
  //cu3d_container_ = new QFrame(this);
  cu3d_container_ = QWidget::createWindowContainer(cu3d_, centralWidget());
@@ -29,6 +30,9 @@ Cube_Universe_View::Cube_Universe_View()
  });
 
  main_layout_->addLayout(bottom_layout_);
+
+ info_bar_ = new QLabel("loading ...", this);
+ main_layout_->addWidget(info_bar_);
 
  centralWidget()->setLayout(main_layout_);
 

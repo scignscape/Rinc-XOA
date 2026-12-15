@@ -29,7 +29,12 @@
 
 #include "global-types.h"
 
-class TransparentTextTexture;
+#include "accessors.h"
+
+
+class Transparent_Text_Texture;
+
+class Cube_Universe_View;
 
 class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 {
@@ -38,9 +43,13 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
    Qt3DExtras::QPhongMaterial* material = nullptr;
    Qt3DCore::QTransform* transform = nullptr;
    Qt3DRender::QObjectPicker* picker = nullptr;
-
+   u1 behavior = -1;
    void cleanup();
  };
+
+ void report_cube_mouseover(const Cube_Entity_Data& ced, u2 x, u2 y, u2 z);
+
+ Cube_Universe_View* parent_view_ = nullptr;
 
  QVector<Cube_Entity_Data> lattice_data_per_cube_;
 
@@ -103,7 +112,7 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
 //  Qt3DCore::QEntity* cube_entity = nullptr;
   Qt3DRender::QTexture2D* texture = nullptr;
-  TransparentTextTexture* texture_image = nullptr;
+  Transparent_Text_Texture* texture_image = nullptr;
 
   Qt3DExtras::QTextureMaterial* material = nullptr;
   Qt3DExtras::QPlaneMesh* plane_mesh = nullptr;
@@ -138,11 +147,11 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
  QColor indeterminate_color_ = QColor(255, 158, 176);
 
 #if DEBUG_COLOR_CODES
- QVector<int> alt_color_codes_;
+ QVector<u4> alt_color_codes_;
 #endif
 
  QVector<u1> color_codes_;
- int color_codes_count_ = 0;
+ u4 color_codes_count_ = 0;
 
  u2 current_d_ = 0;
  u2 current_c_ = 0;
@@ -152,29 +161,32 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 
  u2 reset_count_ = 0;
 
+ u2 current_vis_max_ = 0;
+
  QHash<QRgb, QVector<Qt3DExtras::QTextureMaterial*>> letter_materials_cache_;
 
- QMap<QVector<u2>, u2> sh_map_;
+ //?u1 current_d_;
 
- QMap<QVector<u2>, Cube_Entity_Data> she_map_;
+// QMap<QVector<u2>, u2> sh_map_;
+// QMap<QVector<u2>, Cube_Entity_Data> she_map_;
 
-  r4 preset_cube_size_ = 0;
-  r4 preset_spacing_ = 0;
+ r4 preset_cube_size_ = 0;
+ r4 preset_spacing_ = 0;
 
  void recalculate_grid_center(u1 x, u1 y, u1 z, u1 shell_size);
 
  void add_labels_to_cube(Qt3DCore::QEntity* existing_cube_entity,
-   const QString &text, float cubeSize = 1.0f,
-   const QColor &text_color = Qt::blue, const QColor &outer_badge_color = Qt::white,
-   const QColor &inner_badge_color = Qt::black);
+   const QString& text, r4 cubeSize = 1.0f,
+   const QColor& text_color = Qt::blue, const QColor& outer_badge_color = Qt::white,
+   const QColor& inner_badge_color = Qt::black);
 
  void create_cube_universe_lattice(//Qt3DCore::QEntity* root_entity,
-   QVector<int> starts, QVector<u1> color_codes,
+   QVector<u4> starts, QVector<u1> color_codes,
  #if DEBUG_COLOR_CODES
-   QVector<int> cca,
+   QVector<u4> cca,
  #endif
    QVector<QColor> colors,
-   u1 gridSize_x = 3, u1 gridSize_y = 3, u1 gridSize_z = 3, float spacing = 2.5f, float cubeSize = 1.0f);
+   u1 gridSize_x = 3, u1 gridSize_y = 3, u1 gridSize_z = 3, r4 spacing = 2.5f, r4 cubeSize = 1.0f);
 
  QVector<Qt3DExtras::QTextureMaterial*> get_letter_materials(
    const QColor& outline_color, const QColor& inner_color,//, const QColor& text_color,
@@ -183,6 +195,8 @@ class Cube_Universe_3D : public Qt3DExtras::Qt3DWindow
 public:
 
  explicit Cube_Universe_3D();
+
+ ACCESSORS(Cube_Universe_View* ,parent_view)
 
  void cleanup();
 
@@ -196,10 +210,10 @@ public:
 
  void add_color_code(Collatz_Calculator::Behavior b)
  {
-  add_color_code((int) b - 1);
+  add_color_code((u4) b - 1);
  }
 
- void add_color_code(int val)
+ void add_color_code(u4 val)
  {
   val &= 3; //  just to be sure
 
@@ -252,9 +266,9 @@ protected:
  {
   if(lattice_transform_)
   {
-   const float delta = event->angleDelta().y() / 120.0f;
-   const float factor = qPow(1.1f, delta); // Smooth 10% step per notch
-   const float newScale = qBound(0.1f, lattice_transform_->scale() * factor, 10.0f);
+   const r4 delta = event->angleDelta().y() / 120.0f;
+   const r4 factor = qPow(1.1f, delta); // Smooth 10% step per notch
+   const r4 newScale = qBound(0.1f, lattice_transform_->scale() * factor, 10.0f);
    lattice_transform_->setScale(newScale);
   }
   Qt3DExtras::Qt3DWindow::wheelEvent(event);
