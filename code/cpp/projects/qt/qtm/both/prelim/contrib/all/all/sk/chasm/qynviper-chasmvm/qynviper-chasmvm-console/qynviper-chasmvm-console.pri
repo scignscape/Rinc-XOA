@@ -8,7 +8,7 @@
 
 QT += widgets
 
-QT += core gui widgets pdfwidgets
+QT += core gui widgets
 
 
 include(../build-group.pri)
