@@ -46,7 +46,7 @@ HEADERS += \
   $$SRC_DIR/vm-opstatement.h \
   $$SRC_DIR/modules/module-macros.h \
   $$SRC_DIR/modules/module-base.h \
-  $$SRC_DIR/modules/implementations/cfi-module.h \
+  $$SRC_DIR/modules/implementations/rpl-module.h \
   $$SRC_DIR/modules/implementations/cmc-module.h \
   $$SRC_DIR/modules/implementations/lls-module.h \
   $$SRC_DIR/modules/implementations/cmc-module/cmc-type-system.h \
@@ -64,7 +64,7 @@ SOURCES += \
   $$SRC_DIR/vm-dispatcher.cpp \
   $$SRC_DIR/vm-reader.cpp \
   $$SRC_DIR/vm-opstatement.cpp \
-  $$SRC_DIR/modules/implementations/cfi-module.cpp \
+  $$SRC_DIR/modules/implementations/rpl-module.cpp \
   $$SRC_DIR/modules/implementations/cmc-module.cpp \
   $$SRC_DIR/modules/implementations/lls-module.cpp \
   $$SRC_DIR/modules/implementations/cmc-module/cmc-type-object.cpp \
@@ -76,20 +76,9 @@ SOURCES += \
 
 
 
-#  $$SRC_DIR/modules/implementations/tia-module/tia-compound-graphic.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-fill-pattern.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-graphic-fill-style.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-graphic-layer.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-graphic-element.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-tex-file.cpp \
-#  $$SRC_DIR/modules/implementations/tia-module/tia-graphic-primitive.cpp \
-#  $$SRC_DIR/modules/implementations/cfi-module/cfi-graphic-element.cpp \
-
-
-
 
 DISTFILES += \
-  $$SRC_DIR/modules/implementations/cfi-module.cxx \
+  $$SRC_DIR/modules/implementations/rpl-module.cxx \
   $$SRC_DIR/modules/implementations/cmc-module.cxx \
   $$SRC_DIR/modules/implementations/lls-module.cxx \
 

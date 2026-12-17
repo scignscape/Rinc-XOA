@@ -26,7 +26,7 @@ OTNS_(ChasmVM)
 
 
 #define MODULE_LIST(X, ALT) _MACRO_EXPAND_ALT(X, ALT,\
-  CMC, cmc,  LLS, lls,  CFI, cfi)
+  CMC, cmc,  LLS, lls,  RPL, rpl)
 
 #include "modules/module-macros.h"
 

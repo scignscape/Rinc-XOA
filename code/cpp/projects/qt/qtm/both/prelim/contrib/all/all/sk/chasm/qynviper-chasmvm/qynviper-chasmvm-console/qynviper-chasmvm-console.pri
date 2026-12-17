@@ -55,7 +55,7 @@ SOURCES += \
 
 
 
-#LIBS += -L$$TARGETSDIR -lqynviper-chasmvm
+LIBS += -L$$TARGETSDIR -lqynviper-chasmvm
 
 #message(T: $$TARGETSDIR)
 

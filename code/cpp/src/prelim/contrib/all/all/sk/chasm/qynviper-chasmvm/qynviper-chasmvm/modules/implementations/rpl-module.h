@@ -5,8 +5,8 @@
 //           http://www.boost.org/LICENSE_1_0.txt)
 
 
-#ifndef TIA_GRAPHIC_FILL_STYLE__H
-#define TIA_GRAPHIC_FILL_STYLE__H
+#ifndef RPL_MODULE__H
+#define RPL_MODULE__H
 
 #include <QTextStream>
 
@@ -14,23 +14,31 @@
 
 #include "accessors.h"
 
+#include "vm-reader.h"
+#include "vm-opstatement.h"
+
+#include "../module-base.h"
+
+#include "global-types.h"
+
 #include "otns.h"
+
+
+#include <QDomDocument>
+#include <QDomElement>
 
 OTNS_(ChasmVM)
 
-class TIA_Graphic_Fill_Style
-{
- QString uid_;
 
+class RPL_Module : public _Module_Base
+{
 public:
 
- TIA_Graphic_Fill_Style();
-
- ACCESSORS(QString ,uid)
+ RPL_Module(VM_Interpreter* current_interpreter);
 
 
 };
 
 _OTNS(ChasmVM)
 
-#endif // TIA_GRAPHIC_FILL_STYLE__H
+#endif // RPL_MODULE__H

@@ -6,21 +6,20 @@
 
 
 
-#include "tia-graphic-primitive.h"
+#include "rpl-module.h"
 
-#include <bit>
 
 #include <QDebug>
 
 #include "textio.h"
 
-
 USING_KANS(TextIO)
 
 USING_OTNS(ChasmVM)
 
-TIA_Graphic_Primitive::TIA_Graphic_Primitive(QString kind)
-  :  kind_(kind), rank_(0)
+RPL_Module::RPL_Module(VM_Interpreter* current_interpreter)
+ :  _Module_Base{"RPL", current_interpreter}
 {
 
 }
+
